@@ -13,7 +13,7 @@
 | 2 | 🛂 **Tools check permissions themselves.** The docs, issue tracker and source-control systems have APIs that accept the user's token and only return what that user may see. | The gateway passes the user's identity on. It doesn't copy everyone's permissions. |
 | 3 | 🌱 **Small start.** One pilot team, a few thousand runs a day. Safety matters more than speed. | No need to design for huge scale. |
 | 4 | ✍️ **Every write needs approval (gateway rule, all agents).** For the pilot, the only write tool is *create issue*; code changes and other write tools come later. | One safety rule for everyone, and only one write path to make safe in v1. |
-| 5 | 🧠 **Teams own the "brain", the gateway owns the "hands".** Teams write the prompts and agent logic; every model and tool call goes through the gateway. | A clear split: it answers "gateway vs team" in one line. |
+| 5 | 🧠 **Teams own the "brain", the gateway owns the "hands".** Teams own the prompt, instructions and which tools the agent needs. The gateway runs the loop and makes every model and tool call. | A clear split: it answers "gateway vs team" in one line. |
 
 ---
 
@@ -22,19 +22,20 @@
 ```mermaid
 flowchart TB
     subgraph TEAM["🧠 Product team owns: the brain"]
-        P["Prompts and agent logic<br/>'what should I do next?'"]
+        P["Agent definition<br/>prompt · instructions · tools needed"]
     end
     subgraph GW["✋ Gateway owns: the hands"]
+        R["Runs the loop"]
         M["Calls models"]
         T["Calls tools"]
         AP["Asks for approval"]
         L["Records everything"]
     end
-    P -- "every request" --> GW
+    P -- "registered once" --> GW
     GW --> EXT[(Models +<br/>enterprise tools)]
 ```
 
-The team's code **never** calls a model or tool directly. That's what lets the gateway enforce the rules for every team.
+Teams **never** call a model or tool directly. That's what lets the gateway enforce the rules for every team.
 
 ---
 

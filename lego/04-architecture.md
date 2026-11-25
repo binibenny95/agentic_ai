@@ -50,6 +50,14 @@ flowchart TB
 
 ---
 
+## 🌐 Network view
+
+Where each part runs, and where data crosses a boundary. The red numbers are the trust boundaries explained below.
+
+![Network view of the gateway](04-architecture-network.svg)
+
+---
+
 ## 🧩 The components (5 + 2 stores)
 
 | Component | Its one job |

@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1290 830" width="1290" height="830" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+
+  <!-- background -->
+  <rect x="0" y="0" width="1290" height="830" fill="#ffffff"/>
+
+  <!-- title -->
+  <text x="30" y="45" font-size="24" font-weight="700" fill="#1f2937">Agent Execution Gateway — network view (v1)</text>
+
+  <!-- ============ ZONES ============ -->
+  <!-- employee device -->
+  <rect x="30" y="120" width="140" height="170" rx="10" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="100" y="142" font-size="13" font-weight="600" fill="#374151" text-anchor="middle">Employee device</text>
+
+  <!-- company network -->
+  <rect x="190" y="75" width="780" height="650" rx="14" fill="none" stroke="#6b7280" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="205" y="100" font-size="15" font-weight="700" fill="#374151">Company network</text>
+
+  <!-- product team zone -->
+  <rect x="210" y="120" width="200" height="240" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="220" y="145" font-size="14" font-weight="700" fill="#92400e">Product team</text>
+
+  <!-- gateway zone -->
+  <rect x="440" y="120" width="510" height="400" rx="10" fill="#e0ecff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="455" y="145" font-size="14" font-weight="700" fill="#1e40af">Agent Execution Gateway (private network)</text>
+
+  <!-- enterprise systems zone -->
+  <rect x="210" y="560" width="740" height="150" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="220" y="585" font-size="14" font-weight="700" fill="#374151">Enterprise systems</text>
+
+  <!-- internet zone -->
+  <rect x="1000" y="120" width="260" height="290" rx="10" fill="#fdf2f8" stroke="#be185d" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="1015" y="145" font-size="14" font-weight="700" fill="#9d174d">Internet (outside company)</text>
+
+  <!-- ============ NODES ============ -->
+  <!-- employee icon -->
+  <circle cx="100" cy="180" r="14" fill="#6b7280"/>
+  <path d="M75,228 q25,-40 50,0 z" fill="#6b7280"/>
+  <text x="100" y="255" font-size="13" fill="#111827" text-anchor="middle">Employee</text>
+
+  <!-- team boxes -->
+  <rect x="230" y="170" width="160" height="60" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <text x="310" y="195" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Team app</text>
+  <text x="310" y="215" font-size="11" fill="#4b5563" text-anchor="middle">chat · approve button</text>
+
+  <rect x="230" y="270" width="160" height="60" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <text x="310" y="295" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Agent definition</text>
+  <text x="310" y="315" font-size="11" fill="#4b5563" text-anchor="middle">prompt · tools · limits</text>
+
+  <!-- gateway row 1 -->
+  <rect x="460" y="170" width="130" height="60" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="525" y="195" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">API</text>
+  <text x="525" y="215" font-size="11" fill="#4b5563" text-anchor="middle">login check · approvals</text>
+
+  <rect x="620" y="170" width="130" height="60" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="685" y="195" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Run engine</text>
+  <text x="685" y="215" font-size="11" fill="#4b5563" text-anchor="middle">loop · pause · resume</text>
+
+  <rect x="790" y="170" width="130" height="60" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="855" y="195" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Model router</text>
+  <text x="855" y="215" font-size="11" fill="#4b5563" text-anchor="middle">one API, many providers</text>
+
+  <!-- gateway row 2 -->
+  <path d="M470,295 a55,10 0 0,0 110,0 v50 a55,10 0 0,1 -110,0 z" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <ellipse cx="525" cy="295" rx="55" ry="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="525" y="327" font-size="13" font-weight="600" fill="#111827" text-anchor="middle">Run store</text>
+  <text x="525" y="343" font-size="10" fill="#4b5563" text-anchor="middle">runs · steps · approvals</text>
+
+  <rect x="620" y="290" width="130" height="60" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="685" y="315" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Tool runner</text>
+  <text x="685" y="335" font-size="11" fill="#4b5563" text-anchor="middle">rules · user token · no repeats</text>
+
+  <rect x="790" y="290" width="130" height="60" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="855" y="315" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Audit + cost log</text>
+  <text x="855" y="335" font-size="11" fill="#4b5563" text-anchor="middle">metadata only</text>
+
+  <!-- gateway row 3 -->
+  <path d="M470,415 a55,10 0 0,0 110,0 v50 a55,10 0 0,1 -110,0 z" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <ellipse cx="525" cy="415" rx="55" ry="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="525" y="447" font-size="13" font-weight="600" fill="#111827" text-anchor="middle">Registry</text>
+  <text x="525" y="463" font-size="10" fill="#4b5563" text-anchor="middle">agents · tools</text>
+
+  <!-- enterprise boxes -->
+  <rect x="225" y="600" width="120" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="285" y="630" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Company login</text>
+  <text x="285" y="650" font-size="11" fill="#4b5563" text-anchor="middle">SSO</text>
+
+  <rect x="400" y="600" width="120" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="460" y="640" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Docs</text>
+
+  <rect x="545" y="600" width="120" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="605" y="640" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Issue tracker</text>
+
+  <rect x="690" y="600" width="120" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="750" y="640" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Source control</text>
+
+  <rect x="825" y="600" width="115" height="70" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="882" y="630" font-size="13" font-weight="600" fill="#111827" text-anchor="middle">AI Model</text>
+  <text x="882" y="648" font-size="13" font-weight="600" fill="#111827" text-anchor="middle">Registry</text>
+
+  <!-- providers -->
+  <rect x="1030" y="170" width="200" height="60" rx="8" fill="#ffffff" stroke="#be185d" stroke-width="1.5"/>
+  <text x="1130" y="196" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Model provider A</text>
+  <text x="1130" y="215" font-size="11" fill="#4b5563" text-anchor="middle">approved region</text>
+
+  <rect x="1030" y="260" width="200" height="60" rx="8" fill="#ffffff" stroke="#be185d" stroke-width="1.5"/>
+  <text x="1130" y="286" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Model provider B</text>
+  <text x="1130" y="305" font-size="11" fill="#4b5563" text-anchor="middle">approved region</text>
+
+  <text x="1130" y="355" font-size="11" fill="#9d174d" text-anchor="middle">Only approved models.</text>
+  <text x="1130" y="372" font-size="11" fill="#9d174d" text-anchor="middle">Only data the registry allows.</text>
+  <text x="1130" y="389" font-size="11" fill="#9d174d" text-anchor="middle">Called with the gateway's own identity.</text>
+
+  <!-- ============ CONNECTIONS ============ -->
+  <g stroke="#444" stroke-width="1.6" fill="none">
+    <!-- employee -> team app -->
+    <line x1="140" y1="200" x2="228" y2="200" marker-end="url(#arrow)"/>
+    <!-- team app -> API -->
+    <line x1="390" y1="200" x2="458" y2="200" marker-end="url(#arrow)"/>
+    <!-- API -> run engine -->
+    <line x1="590" y1="200" x2="618" y2="200" marker-end="url(#arrow)"/>
+    <!-- run engine -> model router -->
+    <line x1="750" y1="200" x2="788" y2="200" marker-end="url(#arrow)"/>
+    <!-- run engine -> tool runner -->
+    <line x1="685" y1="230" x2="685" y2="288" marker-end="url(#arrow)"/>
+    <!-- run engine -> run store -->
+    <line x1="640" y1="230" x2="572" y2="288" marker-end="url(#arrow)"/>
+    <!-- run engine -> audit log -->
+    <line x1="745" y1="230" x2="812" y2="288" marker-end="url(#arrow)"/>
+    <!-- tool runner -> registry -->
+    <line x1="620" y1="340" x2="582" y2="420" marker-end="url(#arrow)"/>
+    <!-- model router -> providers -->
+    <line x1="920" y1="195" x2="1028" y2="195" marker-end="url(#arrow)"/>
+    <line x1="920" y1="210" x2="1028" y2="285" marker-end="url(#arrow)"/>
+    <!-- model router -> AI model registry -->
+    <polyline points="920,222 935,222 935,598" marker-end="url(#arrow)"/>
+    <!-- tool runner -> enterprise tools -->
+    <polyline points="685,350 685,545"/>
+    <line x1="685" y1="545" x2="462" y2="598" marker-end="url(#arrow)"/>
+    <line x1="685" y1="545" x2="605" y2="598" marker-end="url(#arrow)"/>
+    <line x1="685" y1="545" x2="748" y2="598" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- dashed: checks and registration -->
+  <g stroke="#444" stroke-width="1.4" fill="none" stroke-dasharray="5 4">
+    <!-- API -> SSO verify -->
+    <polyline points="460,222 425,222 425,545 285,545 285,598" marker-end="url(#arrow)"/>
+    <!-- agent definition -> registry -->
+    <polyline points="310,330 310,440 468,440" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- connection labels -->
+  <text x="185" y="222" font-size="11" fill="#374151" text-anchor="middle">HTTPS +</text>
+  <text x="185" y="236" font-size="11" fill="#374151" text-anchor="middle">login token</text>
+  <text x="320" y="432" font-size="11" fill="#374151">registered once</text>
+  <text x="432" y="510" font-size="11" fill="#374151">verify login</text>
+  <text x="695" y="540" font-size="11" fill="#374151">employee's token</text>
+  <text x="928" y="575" font-size="11" fill="#374151" text-anchor="end">approved models</text>
+
+  <!-- ============ TRUST BOUNDARY MARKERS ============ -->
+  <g font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">
+    <circle cx="440" cy="200" r="12" fill="#dc2626"/><text x="440" y="205">1</text>
+    <circle cx="685" cy="260" r="12" fill="#dc2626"/><text x="685" y="265">2</text>
+    <circle cx="985" cy="195" r="12" fill="#dc2626"/><text x="985" y="200">3</text>
+    <circle cx="685" cy="520" r="12" fill="#dc2626"/><text x="685" y="525">4</text>
+  </g>
+
+  <!-- ============ LEGEND ============ -->
+  <g font-size="12" fill="#374151">
+    <line x1="30" y1="770" x2="70" y2="770" stroke="#444" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <text x="80" y="774">call</text>
+
+    <line x1="130" y1="770" x2="170" y2="770" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+    <text x="180" y="774">check / registration</text>
+
+    <circle cx="330" cy="770" r="10" fill="#dc2626"/>
+    <text x="345" y="774">Trust boundaries:  (1) employee → gateway  ·  (2) model output → tool call  ·  (3) data leaves the company  ·  (4) act as the employee</text>
+  </g>
+</svg>
