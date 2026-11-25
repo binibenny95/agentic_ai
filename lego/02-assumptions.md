@@ -12,7 +12,7 @@
 | 1 | 🔑 **Login already exists.** The company has single sign-on, and the gateway receives the employee's login token. | We don't design login. |
 | 2 | 🛂 **Tools check permissions themselves.** The docs, issue tracker and source-control systems have APIs that accept the user's token and only return what that user may see. | The gateway passes the user's identity on. It doesn't copy everyone's permissions. |
 | 3 | 🌱 **Small start.** One pilot team, a few thousand runs a day. Safety matters more than speed. | No need to design for huge scale. |
-| 4 | ✍️ **Writes are rare and always need approval.** In v1 the only write is *create issue*. Code changes come later. | One write path to make safe instead of many. |
+| 4 | ✍️ **Every write needs approval (gateway rule, all agents).** For the pilot, the only write tool is *create issue*; code changes and other write tools come later. | One safety rule for everyone, and only one write path to make safe in v1. |
 | 5 | 🧠 **Teams own the "brain", the gateway owns the "hands".** Teams write the prompts and agent logic; every model and tool call goes through the gateway. | A clear split: it answers "gateway vs team" in one line. |
 
 ---
