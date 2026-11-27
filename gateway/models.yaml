@@ -1,0 +1,13 @@
+# Stand-in for the company's AI Model Registry.
+# The router only picks models that are approved AND active, in this order (cheapest first).
+models:
+  - id: claude-haiku-5-5
+    provider: anthropic
+    approved: true
+    active: true
+    supports: [tool_use]
+  - id: claude-sonnet-5-5
+    provider: anthropic
+    approved: true
+    active: true
+    supports: [tool_use]

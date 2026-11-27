@@ -1,7 +1,7 @@
 """Build the Agent Execution Gateway interview deck.
 
 Run:  python lego/deck/build_deck.py
-Output: lego/deck/Agent-Execution-Gateway.pptx
+Output: lego/deck/Agent-Execution-Gateway-reviewed.pptx
 """
 from pathlib import Path
 
@@ -13,7 +13,7 @@ from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 HERE = Path(__file__).parent
-OUT = HERE / "Agent-Execution-Gateway.pptx"
+OUT = HERE / "Agent-Execution-Gateway-reviewed.pptx"
 ARCH_PNG = HERE / "architecture-network.png"
 
 # ---------- palette ----------
@@ -402,8 +402,8 @@ s = new_slide(7, "One run, step by step", "Save each step before acting. While w
 steps = [
     ("Start", "API checks the login token; the run is created.", "run id, employee, agent + policy versions, RUNNING"),
     ("Pick a model", "Registry filter: active, approved, tool use, allowed data.", "model + version, and why"),
-    ("Read docs & issues", "Reads are allowed. Called with the employee's token.", "each step: tool, input, result"),
-    ("Propose a write", "Model asks for create_issue. A write needs approval.", "exact proposal, WAITING_FOR_APPROVAL, expiry"),
+    ("Read docs & issues", "Reads are allowed. Called with the employee's token.", "audit metadata + encrypted content reference"),
+    ("Propose a write", "Model asks for create_issue. A write needs approval.", "exact proposal in protected store; audit metadata, status, expiry"),
     ("Wait", "No worker held. Minutes or hours.", "nothing new: it's all already saved"),
     ("Approve", "Employee sees the exact issue. The click brings a fresh token.", "who, when, what they saw"),
     ("Write", "Save a write record first, then create the issue with a key.", "PENDING → DONE + issue id"),
@@ -430,7 +430,7 @@ notes(s, "Key line: Save each step before acting. While waiting for approval, th
 # =====================================================================
 # 8. Write timeout
 # =====================================================================
-s = new_slide(8, "When the write times out", "Unknown, not failed. Check first, retry with the same key, or ask a person.")
+s = new_slide(8, "When the write times out", "Unknown, not failed. Retry only with tracker idempotency; otherwise stop and reconcile.")
 label_box(s, 2.3, 1.75, 4.2, 0.62, RED_SOFT, [{"t": "create_issue times out", "size": 15, "bold": True, "color": RED, "align": PP_ALIGN.CENTER}])
 arrow(s, 4.4, 2.37, 4.4, 2.62)
 label_box(s, 2.3, 2.62, 4.2, 0.62, LIGHT, [{"t": [("Mark the write ", {}), ("UNKNOWN", {"bold": True}), (" (not failed)", {})],
@@ -439,7 +439,7 @@ arrow(s, 4.4, 3.24, 4.4, 3.5)
 label_box(s, 1.9, 3.5, 5.0, 0.85, NAVY, [{"t": "Search the tracker for key", "size": 15, "color": WHITE, "align": PP_ALIGN.CENTER},
                                          {"t": "run-123-step-4", "size": 15, "bold": True, "color": AMBER, "font": MONO, "align": PP_ALIGN.CENTER}])
 outs = [(0.6, GREEN_SOFT, "Found", "Mark DONE, save the issue id. No duplicate."),
-        (3.3, AMBER_SOFT, "Not found (checked twice)", "Retry once with the same key."),
+        (3.3, AMBER_SOFT, "No idempotency guarantee", "Do not retry. NEEDS_ATTENTION; reconcile manually."),
         (6.0, RED_SOFT, "Can't check (tracker down)", "NEEDS_ATTENTION. Tell the employee; check again later.")]
 for x, fill, h, d in outs:
     arrow(s, 4.4, 4.35, x + 1.2, 5.05)
@@ -451,19 +451,19 @@ text(s, 9.05, 1.85, 3.5, 4.9,
      [{"t": "The gateway decides — not the model", "size": 16, "bold": True, "color": NAVY, "after": 10}] +
      sum([[{"t": h, "size": 14, "bold": True, "color": TEAL}, {"t": d, "size": 14, "after": 9}] for h, d in [
          ("Unknown, not failed", "\"Failed\" invites a blind retry, and a duplicate."),
-         ("The key is in the issue", "So we can see whether the first try worked."),
-         ("Check twice", "Search results can lag a few seconds."),
+         ("Tracker deduplicates the key", "Same key on every retry; one side effect."),
+         ("Retries need tracker support", "A search miss, even twice, cannot prove the write did not happen."),
          ("Ask a person if unsure", "An interruption beats a duplicate."),
      ]], []) +
      [{"t": "Other failures", "size": 14, "bold": True, "color": NAVY, "after": 2},
       {"t": "Model timeout → retry, then another approved model", "size": 13, "bullet": True, "after": 2},
       {"t": "Crash → continue from the last saved step", "size": 13, "bullet": True}])
-notes(s, "Key line: Unknown, not failed. Check first, retry with the same key, or ask a person.\n\n"
+notes(s, "Key line: Unknown, not failed. Retry only with tracker idempotency; otherwise stop and reconcile.\n\n"
          "- The background re-check is an example of the gateway's own (workload) identity: no employee is present, "
          "so it uses read-only access that may only look for the gateway's own keys.\n"
          "- Other failures: model timeout or rate limit -> retry, then another approved model; bad tool input -> send the "
          "error back once, then fail the step; read timeout -> retry; crash -> another worker continues from the last saved "
-         "step and the write record stops a repeat; rejected or expired -> nothing written.")
+         "step and tracker idempotency prevents a repeated effect; rejected or expired -> nothing written.")
 
 # =====================================================================
 # 9. Deep dive 1: approval
@@ -644,8 +644,8 @@ notes(s, "Key line: Here is what I gave up, and what I still need to find out.\n
 s = new_slide(14, "Delivery plan", "Start narrow, prove it is safe, then widen.")
 phases = [("Foundations", "Weeks 1–3", "API, run engine, store, one model provider, two read tools, audit log",
            "A read-only agent runs end to end in the sandbox"),
-          ("Safe writes", "Weeks 4–7", "Approval flow, write keys, timeout check, second provider",
-           "Zero duplicates across 1,000 injected failures"),
+          ("Safe writes", "Weeks 4–7", "Approval flow, tracker idempotency contract, timeout handling, second provider",
+           "Zero duplicates in 1,000 fault-injection runs; no blind retry without tracker support"),
           ("Pilot", "Weeks 8–11", "The support agent with one real team, behind a feature flag",
            "Used weekly, no security incidents"),
           ("Second team", "Weeks 12–14", "A different agent, onboarded from docs and SDK only",

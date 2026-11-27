@@ -1,0 +1,17 @@
+# The agent definition: the one file a team registers.
+# The team says WHAT it needs. The gateway decides HOW.
+agent: ci-triage-agent
+version: 3
+owner: team-brick-app
+prompt: prompts/triage.md
+model:
+  needs: [tool_use]
+tools:
+  - list_failed_runs   # read
+  - get_run_logs       # read
+  - read_file          # read
+  - find_files         # read
+  - create_issue       # write -> always needs approval
+limits:
+  max_steps: 15
+users: [anna]          # who may start this agent (demo only)
