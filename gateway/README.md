@@ -7,6 +7,8 @@ It runs the **same CI triage agent** as [triage/](../triage/), but the way the d
 - the **gateway runs the loop** and makes every model and tool call
 - every step is **saved in a database**, so a run can wait for approval and survive a restart
 - a write needs **approval**, gets a **write key**, and is **never repeated**, even after a timeout
+- every run has a **cost in €**, and the gateway **stops a run** before it spends more than the agent's
+  `max_cost_per_run_eur` (prices come from [models.yaml](models.yaml); the demo prices are examples)
 
 ## Run it
 
@@ -66,3 +68,5 @@ The audit log is in `gateway/data/audit.jsonl`: metadata only (tools, tokens, ti
 | Agents and models in YAML files | Registry tables, filled by each team's CI; the company's model registry |
 | JSONL audit file | OpenTelemetry to the monitoring tool |
 | No expiry job | A sweeper closes runs whose approval expired |
+| Cost limit per run only | Also a monthly budget per team, checked by the API before a run starts, with an alert at 80% |
+| Example prices in `models.yaml` | Prices from the company's model registry, kept up to date with the provider's price list |

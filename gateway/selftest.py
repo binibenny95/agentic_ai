@@ -8,16 +8,19 @@ Proves, with no API key and no GitHub writes:
   C  write times out BEFORE -> NEEDS_ATTENTION, no blind retry
   D  rejected -> nothing written
   E  worker crashed mid-write -> resume looks up the key instead of writing again
+  F  cost limit reached -> run stops before the next model call
   +  the audit log holds no content
 """
 import dataclasses
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+sys.stdout.reconfigure(encoding="utf-8")
 TMP = Path(__file__).parent / "data" / "selftest"
 TMP.mkdir(parents=True, exist_ok=True)
 
-from gateway import api, audit, router, store, tools, worker  # noqa: E402
+from gateway import api, audit, registry, router, store, tools, worker  # noqa: E402
 from fastapi import HTTPException  # noqa: E402
 
 store.DB_PATH = TMP / "test.db"
@@ -152,6 +155,23 @@ created.append((key, "https://github.com/x/y/issues/99"))   # ...but GitHub had 
 worker.run_loop(r)
 assert store.get_run(r)["status"] == "COMPLETED" and len(created) == 1, created
 print("   completed, create called 0 extra times")
+
+# ---- F: cost limit -> stopped BEFORE the next model call, nothing written ----
+print("F cost limit")
+first = store.get_run(881)
+assert first["cost_eur"] > 0, first          # every run now has a cost in EUR
+print(f"   run 881 cost: €{first['cost_eur']:.6f} for {first['tokens_in']}+{first['tokens_out']} tokens")
+key_v3 = ("ci-triage-agent", 3)
+normal = registry.AGENTS[key_v3]
+one_call = registry.cost_eur(registry.approved_models(("tool_use",))[0], 100, 10)
+registry.AGENTS[key_v3] = dataclasses.replace(normal, max_cost_eur=one_call * 0.5)   # less than one call
+model_calls.clear(); created.clear()
+r = start(); worker.run_loop(r)
+run = store.get_run(r)
+assert run["status"] == "FAILED" and "Cost limit" in run["message"], run
+assert len(model_calls) == 1 and not store.all_rows(r)["approvals"], (model_calls, store.all_rows(r))
+registry.AGENTS[key_v3] = normal
+print("  ", run["message"])
 
 # ---- audit: metadata only ----
 text = audit.AUDIT_PATH.read_text()

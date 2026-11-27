@@ -1,13 +1,20 @@
 # Stand-in for the company's AI Model Registry.
 # The router only picks models that are approved AND active, in this order (cheapest first).
+#
+# Prices are in EUR per million tokens. The values below are EXAMPLES for the demo:
+# copy the real numbers from the provider's current price list.
 models:
   - id: claude-haiku-5-5
     provider: anthropic
     approved: true
     active: true
     supports: [tool_use]
+    price_in_eur_per_mtok: 1.00
+    price_out_eur_per_mtok: 5.00
   - id: claude-sonnet-5-5
     provider: anthropic
     approved: true
     active: true
     supports: [tool_use]
+    price_in_eur_per_mtok: 3.00
+    price_out_eur_per_mtok: 15.00

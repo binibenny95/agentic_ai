@@ -45,13 +45,23 @@ def run_loop(run_id: int) -> None:
         else:
             if model_turns >= agent.max_steps:
                 store.update_run(run_id, status="FAILED", message=f"Stopped after {agent.max_steps} steps")
-                audit.event("run_finished", run_id, status="FAILED")
+                audit.event("run_finished", run_id, status="FAILED", reason="max_steps")
+                return
+            # Cost limit: checked BEFORE each model call, because money spent can't be taken back.
+            spent = store.get_run(run_id)["cost_eur"]
+            if spent >= agent.max_cost_eur:
+                store.update_run(run_id, status="FAILED",
+                                 message=f"Cost limit reached: spent €{spent:.4f} of €{agent.max_cost_eur:.4f}. "
+                                         "The saved steps are kept.")
+                audit.event("run_finished", run_id, status="FAILED", reason="cost_limit",
+                            cost_eur=round(spent, 6), limit_eur=agent.max_cost_eur)
                 return
             response = router.call(model, system, messages, tools)
             u = response.usage
-            store.add_tokens(run_id, u.input_tokens, u.output_tokens)
+            cost = registry.cost_eur(model, u.input_tokens, u.output_tokens)
+            store.add_usage(run_id, u.input_tokens, u.output_tokens, cost)
             audit.event("model_call", run_id, model=model["id"], tokens_in=u.input_tokens,
-                        tokens_out=u.output_tokens, stop=response.stop_reason)
+                        tokens_out=u.output_tokens, cost_eur=round(cost, 6), stop=response.stop_reason)
             blocks = [b.model_dump(mode="json", exclude_none=True) for b in response.content]
             step_n = store.save_step(run_id, "model_reply", blocks)       # save BEFORE acting
 
@@ -60,7 +70,7 @@ def run_loop(run_id: int) -> None:
                 store.update_run(run_id, status="COMPLETED", message=answer)
                 r = store.get_run(run_id)
                 audit.event("run_finished", run_id, status="COMPLETED",
-                            tokens_in=r["tokens_in"], tokens_out=r["tokens_out"])
+                            tokens_in=r["tokens_in"], tokens_out=r["tokens_out"], cost_eur=round(r["cost_eur"], 6))
                 return
 
         results = []

@@ -51,7 +51,7 @@ def watch(run_id: int, user: str) -> None:
             continue
         if status in ("COMPLETED", "FAILED", "NEEDS_ATTENTION"):
             print(f"\n=== run {run_id}: {status} ===\n{run['message'] or ''}")
-            print(f"\ntokens in={run['tokens_in']} out={run['tokens_out']}")
+            print(f"\ntokens in={run['tokens_in']} out={run['tokens_out']}  cost=€{run['cost_eur']:.4f}")
             return
         time.sleep(1.5)
 
@@ -76,7 +76,7 @@ def show(run_id: int, user: str) -> None:
     from . import store  # reads the database directly, like an operator would
     run = call("GET", f"/runs/{run_id}", user)
     print(json.dumps({k: run[k] for k in ("id", "user", "agent", "agent_version", "model", "status",
-                                          "tokens_in", "tokens_out")}, indent=1))
+                                          "tokens_in", "tokens_out", "cost_eur")}, indent=1))
     print("approvals + writes:", json.dumps(store.all_rows(run_id), indent=1))
 
 

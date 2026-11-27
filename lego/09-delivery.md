@@ -16,9 +16,9 @@ flowchart LR
 
 | Phase | What we build | ✅ Done when |
 | --- | --- | --- |
-| 🧱 **1. Foundations** | API, run engine + run store, model router (one provider), tool runner with two **read** tools, audit log | A read-only agent runs from start to end in the sandbox |
+| 🧱 **1. Foundations** | API, run engine + run store, model router (one provider), tool runner with two **read** tools, audit log, **cost per run + per-run limit** | A read-only agent runs from start to end in the sandbox, and stops at its cost limit |
 | ✍️ **2. Safe writes** | Approval flow, write record + key, timeout check for *create issue*, second model provider | **Zero duplicate issues** across 1,000 injected timeouts and crashes |
-| 🧪 **3. Pilot** | The support agent with one real team, behind a feature flag | The team uses it every week, no security incidents, and we understand why proposals get rejected |
+| 🧪 **3. Pilot** | The triage agent with one real team, behind a feature flag; **team budget + 80% alert** | The team uses it every week, no security incidents, cost per run known, and we understand why proposals get rejected |
 | 👥 **4. Second team** | Onboard a different agent using only the docs and the SDK | First sandbox run **within one day**, with **no gateway code changes** |
 
 **Why this order:** reads are low-risk, so they come first. Writes are the biggest risk, so they're proven in a test setting **before** real users touch them.
@@ -45,7 +45,8 @@ flowchart LR
 | ✅ Runs completed successfully | Rising week by week |
 | ✋ Approval vs rejection rate | High rejections mean agent quality problems |
 | ⚡ Latency added by the gateway | Small compared with model time |
-| 💰 Cost per run | Within the agent's limit |
+| 💰 Cost per run | Within the agent's limit; runs stopped by the limit are rare and explainable |
+| 🏦 Cost per team | Within budget; no team blocked without an 80% warning first |
 | ⏱️ Time to first run (new team) | Under one day |
 
 ---

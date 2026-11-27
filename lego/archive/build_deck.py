@@ -1,7 +1,9 @@
-"""Build the Agent Execution Gateway interview deck.
+"""Build the Agent Execution Gateway interview deck (simplified, 10 slides).
 
-Run:  python lego/deck/build_deck.py
-Output: lego/deck/Agent-Execution-Gateway-reviewed.pptx
+The full 14-slide version is build_deck_full.py.
+
+Run:  python lego/archive/build_deck.py
+Output: lego/Agent-Execution-Gateway-reviewed.pptx
 """
 from pathlib import Path
 
@@ -13,7 +15,7 @@ from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 HERE = Path(__file__).parent
-OUT = HERE / "Agent-Execution-Gateway-reviewed.pptx"
+OUT = HERE.parent / "Agent-Execution-Gateway-reviewed.pptx"  # the deck now lives in lego/
 ARCH_PNG = HERE / "architecture-network.png"
 
 # ---------- palette ----------
@@ -35,7 +37,7 @@ GREEN_SOFT = RGBColor(0xDC, 0xFC, 0xE7)
 
 FONT = "Calibri"
 MONO = "Courier New"
-TOTAL = 14
+TOTAL = 10
 
 prs = Presentation()
 prs.slide_width = Inches(13.333)
@@ -198,25 +200,37 @@ s.shapes.title.text_frame.paragraphs[0].runs[0].font.size = Pt(44)
 text(s, 0.6, 1.85, 8, 0.4, [{"t": "CASE PRESENTATION  ·  AI ENGINEER, AGENTIC AI FOUNDATION",
                              "size": 13, "bold": True, "color": AMBER}])
 text(s, 0.6, 3.95, 8, 0.5, [{"t": "A small, safe first version", "size": 24, "color": LINE}])
-for i, (num, lbl) in enumerate([("1", "Deep dive: Human approval"),
-                                ("2", "Deep dive: Agent onboarding & developer experience")]):
+for i, (num, lbl) in enumerate([("1", "Deep dive: Human approval"), ("2", "Deep dive: Cost controls")]):
     y = 4.85 + i * 0.7
     box(s, 0.6, y, 6.6, 0.55, NAVY_2)
     badge(s, 0.72, y + 0.09, 0.37, num, size=13)
     text(s, 1.25, y, 5.9, 0.55, [{"t": lbl, "size": 15, "color": WHITE}], anchor=MSO_ANCHOR.MIDDLE)
-# motif: three teams -> one gateway -> tools
-for i in range(3):
-    y = 2.3 + i * 1.05
-    box(s, 9.2, y, 0.9, 0.7, NAVY_2, line=LINE, line_w=0.75)
-    text(s, 9.2, y, 0.9, 0.7, [{"t": f"Team {'ABC'[i]}", "size": 11, "color": LINE, "align": PP_ALIGN.CENTER}],
+# tech motif: agents -> gateway components (with their tech) -> models + enterprise tools
+GX, GW = 9.0, 3.9                       # diagram column: x 9.0 .. 12.9
+for i, name in enumerate(["triage-agent", "support-agent", "docs-agent"]):
+    x = GX + i * 1.32
+    label_box(s, x, 1.3, 1.22, 0.45, NAVY_2, [{"t": name, "size": 10, "font": MONO, "color": WHITE,
+                                                "align": PP_ALIGN.CENTER}], line=LINE, line_w=0.75, margin=0.04)
+    arrow(s, x + 0.61, 1.75, x + 0.61, 2.18, color=LINE, width=1.25)
+box(s, GX, 2.2, GW, 2.95, NAVY_2, line=AMBER, line_w=1.75)
+text(s, GX + 0.18, 2.27, GW - 0.3, 0.35, [{"t": "Agent Execution Gateway", "size": 13, "bold": True, "color": AMBER}])
+text(s, GX + 0.18, 2.27, GW - 0.33, 0.35, [{"t": "POST /runs", "size": 10, "font": MONO, "color": LINE,
+                                            "align": PP_ALIGN.RIGHT}], anchor=MSO_ANCHOR.MIDDLE)
+comps = [("API", "FastAPI"), ("Run engine", "PostgreSQL"), ("Model router", "approved only"), ("Tool runner", "as the user")]
+for i, (name, tech) in enumerate(comps):
+    y = 2.68 + i * 0.52
+    box(s, GX + 0.15, y, GW - 0.3, 0.44, NAVY)
+    text(s, GX + 0.3, y, 1.6, 0.44, [{"t": name, "size": 12, "bold": True, "color": WHITE}], anchor=MSO_ANCHOR.MIDDLE)
+    text(s, GX + 1.9, y, GW - 2.15, 0.44, [{"t": tech, "size": 11, "font": MONO, "color": LINE, "align": PP_ALIGN.RIGHT}],
          anchor=MSO_ANCHOR.MIDDLE)
-    arrow(s, 10.1, y + 0.35, 10.6, 3.4 + (i - 1) * 0.5, color=LINE, width=1.25)
-label_box(s, 10.6, 2.45, 1.15, 1.9, AMBER,
-          [{"t": "Gateway", "size": 14, "bold": True, "color": NAVY, "align": PP_ALIGN.CENTER}])
-arrow(s, 11.75, 3.4, 12.2, 3.4, color=LINE, width=1.25)
-label_box(s, 12.2, 2.75, 0.75, 1.3, NAVY_2,
-          [{"t": "Tools", "size": 11, "color": LINE, "align": PP_ALIGN.CENTER}], line=LINE)
-notes(s, "Key line: A small, safe v1 — with deep dives on human approval and onboarding.\n\n"
+text(s, GX + 0.18, 4.76, GW - 0.3, 0.3, [{"t": "audit + cost log · metadata only", "size": 10, "color": LINE}])
+for j, (h, d) in enumerate([("Models", "Claude · Azure OpenAI"), ("Enterprise tools", "Docs · Issues · Git")]):
+    x = GX + j * 2.0
+    arrow(s, x + 0.95, 5.15, x + 0.95, 5.5, color=LINE, width=1.25)
+    label_box(s, x, 5.5, 1.9, 1.0, NAVY_2, [{"t": h, "size": 12, "bold": True, "color": WHITE, "align": PP_ALIGN.CENTER},
+                                            {"t": d, "size": 10, "color": LINE, "align": PP_ALIGN.CENTER}],
+              line=LINE, line_w=0.75, margin=0.06)
+notes(s, "Key line: A small, safe v1, with deep dives on human approval and cost controls.\n\n"
          "Opening: Before designing, I made a few assumptions. Please correct me if any are wrong, "
          "because they change the design.")
 
@@ -224,461 +238,488 @@ notes(s, "Key line: A small, safe v1 — with deep dives on human approval and o
 # 2. Problem
 # =====================================================================
 s = new_slide(2, "The problem", "Every team rebuilds the same risky parts. Solve them once.")
-# left: today
+AGENTS = ["triage-agent", "support-agent", "docs-agent"]
+# left: today, every agent has its own stack (rows: model, login, approval, logs)
 box(s, 0.6, 1.8, 5.95, 3.55, LIGHT)
-section_head(s, 0.85, 1.92, 5, "Today", size=16)
-for i in range(3):
-    y = 2.45 + i * 0.95
-    label_box(s, 0.85, y, 1.2, 0.65, WHITE, [{"t": f"Team {'ABC'[i]}", "size": 13, "bold": True, "align": PP_ALIGN.CENTER}], line=LINE)
-    arrow(s, 2.05, y + 0.325, 2.35, y + 0.325)
-    label_box(s, 2.35, y, 2.1, 0.65, AMBER_SOFT, [{"t": "Own stack, own controls", "size": 13, "align": PP_ALIGN.CENTER}])
-    arrow(s, 4.45, y + 0.325, 4.75, y + 0.325)
-    label_box(s, 4.75, y, 1.55, 0.65, WHITE, [{"t": "Models + tools", "size": 13, "align": PP_ALIGN.CENTER}], line=LINE)
-# right: with gateway
+section_head(s, 0.85, 1.9, 5.5, "Today: every team builds its own", size=16)
+stacks = [["anthropic SDK", "openai SDK", "LangChain"],
+          ["my gh login", "admin token", "service acct"],
+          ["y/N prompt", "none", "Slack message"],
+          ["print()", "full prompts", "none"]]
+for c, name in enumerate(AGENTS):
+    x = 1.7 + c * 1.6
+    label_box(s, x, 2.35, 1.5, 0.4, NAVY, [{"t": name, "size": 10, "font": MONO, "color": WHITE, "align": PP_ALIGN.CENTER}],
+              margin=0.03)
+for r, row_name in enumerate(["model", "login", "approval", "logs"]):
+    y = 2.88 + r * 0.48
+    text(s, 0.75, y, 0.88, 0.4, [{"t": row_name, "size": 10, "color": MUTED, "align": PP_ALIGN.RIGHT}], anchor=MSO_ANCHOR.MIDDLE)
+    for c in range(3):
+        v = stacks[r][c]
+        risky = v in ("none", "admin token", "full prompts", "my gh login")
+        label_box(s, 1.7 + c * 1.6, y, 1.5, 0.4, RED_SOFT if risky else WHITE,
+                  [{"t": v, "size": 10, "font": MONO, "color": RED if risky else INK, "align": PP_ALIGN.CENTER}],
+                  line=None if risky else LINE, line_w=0.75, margin=0.03)
+text(s, 0.85, 4.85, 5.5, 0.35, [{"t": "Three agents, three different sets of rules", "size": 13, "italic": True, "color": MUTED}])
+
+# right: with the gateway, teams bring only prompt + tools
 box(s, 6.78, 1.8, 5.95, 3.55, LIGHT)
-section_head(s, 7.03, 1.92, 5, "With the gateway", size=16)
-for i in range(3):
-    y = 2.45 + i * 0.95
-    label_box(s, 7.03, y, 1.2, 0.65, WHITE, [{"t": f"Team {'ABC'[i]}", "size": 13, "bold": True, "align": PP_ALIGN.CENTER}], line=LINE)
-    arrow(s, 8.23, y + 0.325, 8.75, 3.42 + (i - 1) * 0.6)
-label_box(s, 8.75, 2.45, 2.05, 2.55, NAVY,
-          [{"t": "Agent Execution Gateway", "size": 15, "bold": True, "color": WHITE, "align": PP_ALIGN.CENTER, "after": 6},
-           {"t": "models · tools · identity · approval · retries · monitoring", "size": 12, "color": LINE, "align": PP_ALIGN.CENTER}])
-arrow(s, 10.8, 3.72, 11.15, 3.72)
-label_box(s, 11.15, 3.05, 1.35, 1.35, WHITE, [{"t": "Models + tools", "size": 13, "align": PP_ALIGN.CENTER}], line=LINE)
-# problems
-probs = [("Duplication", "The same work is done many times"),
-         ("Inconsistent controls", "Each team follows different security rules"),
-         ("Operational risk", "No one sees the full picture")]
-for i, (h, d) in enumerate(probs):
+section_head(s, 7.03, 1.9, 5.5, "With the gateway: built once", size=16)
+for c, name in enumerate(AGENTS):
+    x = 7.03 + c * 1.88
+    label_box(s, x, 2.35, 1.75, 0.4, NAVY, [{"t": name, "size": 10, "font": MONO, "color": WHITE, "align": PP_ALIGN.CENTER}],
+              margin=0.03)
+    text(s, x, 2.77, 1.75, 0.25, [{"t": "prompt · tools", "size": 10, "color": MUTED, "align": PP_ALIGN.CENTER}])
+    arrow(s, x + 0.875, 3.02, x + 0.875, 3.18)
+box(s, 7.03, 3.18, 5.5, 1.48, NAVY_2, line=AMBER, line_w=1.5)
+text(s, 7.2, 3.21, 5.2, 0.3, [{"t": "Agent Execution Gateway", "size": 12, "bold": True, "color": AMBER}])
+cells = [("API", "FastAPI"), ("Run engine", "PostgreSQL"), ("Model router", "approved only"), ("Tool runner", "as the user")]
+for k, (name, tech) in enumerate(cells):
+    row, col = divmod(k, 2)
+    cx, cy = 7.15 + col * 2.67, 3.55 + row * 0.53
+    box(s, cx, cy, 2.58, 0.45, NAVY)
+    text(s, cx + 0.1, cy, 2.4, 0.45, [{"t": [(name, {"bold": True, "color": WHITE}), ("  " + tech, {"font": MONO, "color": LINE, "size": 9})],
+                                       "size": 11}], anchor=MSO_ANCHOR.MIDDLE)
+arrow(s, 9.78, 4.66, 9.78, 4.85)
+label_box(s, 7.03, 4.85, 5.5, 0.38, WHITE, [{"t": "Models + enterprise tools", "size": 12, "align": PP_ALIGN.CENTER}],
+          line=LINE, margin=0.03)
+for i, h in enumerate(["The same work, done many times", "Different security rules per team", "Nobody sees the full picture"]):
     x = 0.6 + i * 4.1
-    box(s, x, 5.6, 3.9, 1.2, RED_SOFT)
-    badge(s, x + 0.2, 5.82, 0.42, "!", fill=RED, color=WHITE, size=16)
-    text(s, x + 0.8, 5.68, 3.0, 1.05, [{"t": h, "size": 16, "bold": True, "after": 2},
-                                       {"t": d, "size": 13, "color": INK}], anchor=MSO_ANCHOR.MIDDLE)
+    box(s, x, 5.65, 3.9, 1.1, RED_SOFT)
+    badge(s, x + 0.2, 5.99, 0.42, "!", fill=RED, color=WHITE, size=16)
+    text(s, x + 0.8, 5.65, 3.0, 1.1, [{"t": h, "size": 15, "bold": True}], anchor=MSO_ANCHOR.MIDDLE)
 notes(s, "Key line: Every team rebuilds the same risky parts. Solve them once.\n\n"
-         "- Today each team builds model integrations, tool connectors, auth, retries and monitoring itself.\n"
+         "- Walk the left table row by row: three agents, three model SDKs, three ways to log in (one is my personal gh "
+         "login, one a shared admin token), three ideas of approval (one has none), three kinds of logging (one copies full "
+         "prompts, one has none). The red cells are the risks.\n"
+         "- Right side: each team brings only its prompt and tools. Login, approval, model choice and logging are done once.\n"
+         "- Today each team builds model access, tool connectors, logins, retries and monitoring itself.\n"
          "- That gives duplication, inconsistent controls and operational risk.\n"
-         "- The gateway handles the common, risky parts in one place; teams focus on what their agent does.")
+         "- The gateway does the common, risky parts once; teams focus on what their agent does.")
 
 # =====================================================================
-# 3. Assumptions
+# 3. Assumptions + risks + requirements
 # =====================================================================
-s = new_slide(3, "Assumptions", "Please correct me if any of these is wrong — they change the design.")
-rows = [
-    ("Login already exists", "Company single sign-on gives the gateway the employee's login token.",
-     "We don't design login."),
-    ("Tools check permissions themselves", "Docs, issue tracker and source control accept the user's token.",
-     "We pass identity on; we don't copy permissions."),
-    ("Small start", "One pilot team, a few thousand runs a day. Safety over speed.",
-     "No big-scale design needed."),
-    ("Every write needs approval", "A gateway rule for all agents. The pilot's only write tool: create issue.",
-     "One rule for everyone; one write path to make safe."),
-    ("Teams own the brain, the gateway owns the hands", "Teams: prompt, instructions, tools needed. Gateway: runs the loop, makes every call.",
-     "A clear split between gateway and teams."),
-]
-text(s, 8.15, 1.62, 4.5, 0.3, [{"t": "WHY IT KEEPS V1 SIMPLE", "size": 11, "bold": True, "color": MUTED}])
-for i, (h, d, why) in enumerate(rows):
-    y = 1.95 + i * 1.0
-    box(s, 0.6, y, 12.1, 0.9, LIGHT)
-    badge(s, 0.8, y + 0.22, 0.46, str(i + 1))
-    text(s, 1.5, y + 0.06, 6.4, 0.8, [{"t": h, "size": 16, "bold": True, "after": 1},
-                                      {"t": d, "size": 13, "color": INK}], anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 8.15, y, 4.4, 0.9, [{"t": why, "size": 14, "color": TEAL, "bold": True}], anchor=MSO_ANCHOR.MIDDLE)
-notes(s, "Key line: Please correct me if any of these is wrong; they change the design.\n\n"
-         "If one is wrong: tools can't take a user token -> the gateway needs its own permission check for that tool. "
-         "Much higher load -> add a queue and more workers; the design stays. Code changes needed in v1 -> add a second "
-         "write tool with the same approval and safe-write rules.")
-
-# =====================================================================
-# 4. Requirements + risks
-# =====================================================================
-s = new_slide(4, "Requirements and risks", "I designed around three risks: permission leak, duplicate write, secrets in logs.")
-section_head(s, 0.6, 1.7, 4, "What it must do")
-fr = ["Start a run for a logged-in employee", "Pick only approved, active models", "Call tools as the employee",
-      "Pause before writes, resume later", "Never repeat a write", "Record who, what, model, rules, cost",
-      "Let teams register agents and tools"]
-for i, t in enumerate(fr):
-    y = 2.2 + i * 0.64
-    badge(s, 0.6, y + 0.07, 0.42, f"F{i + 1}", fill=TEAL, color=WHITE, size=11)
-    text(s, 1.15, y, 3.5, 0.56, [{"t": t, "size": 14}], anchor=MSO_ANCHOR.MIDDLE)
-
-section_head(s, 4.95, 1.7, 4, "How well (v1 targets)")
-nf = [("Security", "Never exceed the employee's permissions"), ("Write safety", "Zero duplicate writes"),
-      ("Durability", "Survives restarts; waits hours"), ("Log privacy", "Logs hold metadata only"),
-      ("Cost", "Visible per team and per agent")]
-for i, (h, d) in enumerate(nf):
-    y = 2.2 + i * 0.9
-    box(s, 4.95, y, 3.85, 0.78, LIGHT)
-    text(s, 5.1, y, 3.6, 0.78, [{"t": h, "size": 13, "bold": True, "color": NAVY},
-                                {"t": d, "size": 14}], anchor=MSO_ANCHOR.MIDDLE)
-
-section_head(s, 9.15, 1.7, 3.6, "Top 3 risks", color=RED)
-risks = [("Permission leak", "Defence: the employee's token on every tool call"),
-         ("Duplicate write", "Defence: approval + never-repeat check"),
-         ("Secrets in logs", "Defence: metadata-only logs")]
+s = new_slide(3, "Assumptions, requirements and risks", "Please correct me if an assumption is wrong. It changes the design.")
+section_head(s, 0.6, 1.62, 6.8, "Assumptions")
+assum = [("Login already exists", "Company SSO gives us the employee's token."),
+         ("Tools check permissions", "They accept the employee's token."),
+         ("Small start", "One pilot team, a few thousand runs a day."),
+         ("Every write needs approval", "The only write tool in v1: create issue."),
+         ("Teams own the brain, the gateway the hands", "Team: prompt + tools. Gateway: loop + every call.")]
+for i, (h, d) in enumerate(assum):
+    y = 2.02 + i * 0.75
+    box(s, 0.6, y, 6.8, 0.67, LIGHT)
+    badge(s, 0.78, y + 0.13, 0.41, str(i + 1), size=12)
+    text(s, 1.38, y, 5.9, 0.67, [{"t": h, "size": 14, "bold": True}, {"t": d, "size": 12}], anchor=MSO_ANCHOR.MIDDLE)
+section_head(s, 7.8, 1.62, 4.9, "Top 3 risks", color=RED)
+risks = [("Permission leak", "The employee's token on every tool call"),
+         ("Duplicate write", "Approval + a write key"),
+         ("Secrets in logs", "Logs hold metadata only")]
 for i, (h, d) in enumerate(risks):
-    y = 2.2 + i * 1.05
-    box(s, 9.15, y, 3.55, 0.92, RED_SOFT)
-    text(s, 9.3, y, 3.3, 0.92, [{"t": h, "size": 15, "bold": True, "color": RED},
-                                {"t": d, "size": 13}], anchor=MSO_ANCHOR.MIDDLE)
-box(s, 9.15, 5.4, 3.55, 1.4, None, line=LINE)
-text(s, 9.3, 5.45, 3.3, 1.3, [{"t": "Not in v1", "size": 14, "bold": True, "color": MUTED, "after": 2},
-                              {"t": "Code changes · background agents · multiple agents · automatic undo · smart routing",
-                               "size": 13, "color": MUTED}], anchor=MSO_ANCHOR.MIDDLE)
-notes(s, "Key line: I designed around three risks: permission leak, duplicate write, secrets in logs.\n\n"
-         "- Functional requirements map to the scenario steps in the case.\n"
-         "- Other targets: business-hours availability (~99.5%), the gateway adds little latency vs model time.\n"
-         "- v1 scope in one sentence: one pilot agent, read tools plus one safe write, every call through the gateway.")
+    y = 2.02 + i * 1.03
+    box(s, 7.8, y, 4.9, 0.92, RED_SOFT)
+    text(s, 8.0, y, 4.6, 0.92, [{"t": h, "size": 15, "bold": True, "color": RED, "after": 1},
+                                {"t": [("Defence: ", {"bold": True, "color": TEAL}), (d, {})], "size": 13}],
+         anchor=MSO_ANCHOR.MIDDLE)
+text(s, 7.8, 5.12, 4.9, 0.55, [{"t": [("Not in v1: ", {"bold": True}), ("code changes · runs with no user · multiple agents", {})],
+                                "size": 12, "color": MUTED}], anchor=MSO_ANCHOR.MIDDLE)
+# the most important requirements, as one strip
+box(s, 0.6, 5.92, 12.1, 0.88, NAVY)
+text(s, 0.8, 5.92, 1.4, 0.88, [{"t": "Must do", "size": 15, "bold": True, "color": AMBER}], anchor=MSO_ANCHOR.MIDDLE)
+reqs = ["Act as the employee", "Approved models only", "Pause, resume later", "Never write twice", "Record who, what, cost"]
+for i, r in enumerate(reqs):
+    x = 2.15 + i * 2.1
+    label_box(s, x, 6.07, 1.98, 0.58, NAVY_2, [{"t": r, "size": 12, "bold": True, "color": WHITE, "align": PP_ALIGN.CENTER}],
+              margin=0.04)
+notes(s, "Key line: Please correct me if an assumption is wrong; it changes the design.\n\n"
+         "Must do (the most important requirements): call tools as the employee; use only approved, active models; pause before "
+         "writes and resume hours later on the same versions; never repeat a write, even after a timeout; record who, what, "
+         "which model and rules, approval and cost, without copying content into logs.\n"
+         "Also (if asked): start a run for a logged-in employee; let teams register agents and tools.\n"
+         "Targets: never exceed the employee's permissions; zero duplicate writes; survives restarts and waits hours; "
+         "metadata-only logs; cost visible per team and agent; ~99.5% business hours.\n"
+         "If an assumption is wrong: tools can't take a user token -> the gateway needs its own permission check for that tool. "
+         "Much higher load -> add a queue and more workers. Code changes needed in v1 -> a second write tool with the same rules.")
 
 # =====================================================================
-# 5. Architecture
+# 4. Architecture
 # =====================================================================
-s = new_slide(5, "Architecture", "The gateway runs the loop and makes every call. Teams never hold user tokens.")
-s.shapes.add_picture(str(ARCH_PNG), Inches(0.5), Inches(1.7), width=Inches(8.3))
-box(s, 9.1, 1.8, 3.6, 1.55, AMBER_SOFT)
-text(s, 9.3, 1.85, 3.3, 1.45, [{"t": "5 + 2", "size": 36, "bold": True, "color": NAVY},
-                               {"t": "components + stores. Small on purpose.", "size": 14}], anchor=MSO_ANCHOR.MIDDLE)
-cards = [("The gateway runs the loop", "Teams register an agent definition; the gateway does the rest."),
-         ("Every call goes through it", "That's how one set of rules applies to every team."),
-         ("Red numbers = trust boundaries", "Explained on the next slide.")]
+s = new_slide(4, "Architecture", "The gateway runs the loop and makes every call. Teams never hold user tokens.")
+pic = s.shapes.add_picture(str(ARCH_PNG), Inches(0.45), Inches(1.65), width=Inches(8.65))
+pic.crop_top = 0.07
+pic.height = Inches(8.65 * 1660 / 2580 * 0.93)
+cards = [("The gateway runs the loop", "Teams register an agent definition."),
+         ("Every call goes through it", "One set of rules for every team."),
+         ("Red numbers", "Where we check: next slide.")]
 for i, (h, d) in enumerate(cards):
-    y = 3.55 + i * 1.12
-    box(s, 9.1, y, 3.6, 1.0, LIGHT)
-    text(s, 9.3, y, 3.3, 1.0, [{"t": h, "size": 15, "bold": True, "color": NAVY},
-                               {"t": d, "size": 13}], anchor=MSO_ANCHOR.MIDDLE)
+    y = 1.85 + i * 1.62
+    box(s, 9.4, y, 3.3, 1.42, LIGHT)
+    text(s, 9.6, y, 3.0, 1.42, [{"t": h, "size": 16, "bold": True, "color": NAVY, "after": 3}, {"t": d, "size": 14}],
+         anchor=MSO_ANCHOR.MIDDLE)
 notes(s, "Key line: The gateway runs the loop and makes every call. Teams never hold user tokens.\n\n"
-         "Components: API (front door: login check, start runs, approvals) · Run engine (the loop, saves every step) · "
-         "Model router (approved model, one API for all providers) · Tool runner (rules, employee's token, no repeated writes) · "
+         "Components: API (login check, start runs, approvals) · Run engine (the loop, saves every step) · "
+         "Model router (approved models, one API for all providers) · Tool runner (rules, employee's token, no repeated writes) · "
          "Audit and cost log (metadata only). Stores: Run store, Registry (agents, tools).\n"
-         "Why the gateway runs the loop: all state is in one place, so pause/resume is 'load and continue'. "
+         "Why the gateway runs the loop: all state is in one place, so pause and resume is 'load and continue'. "
          "Trade-off: teams get less freedom than custom code.")
 
 # =====================================================================
-# 6. Gateway vs team + trust boundaries
+# 5. What I built: the demo
+# =====================================================================
+s = new_slide(5, "What I built: a small working gateway", "Same design, running on my laptop.")
+DEMO_PNG = HERE.parent / "04-architecture-demo.png"          # 1400 x 810 diagram, rendered at 2x
+# Full width: crop the image's own title (top) and its "not built" row + legend (bottom); the cards below cover those.
+CROP_TOP, CROP_BOTTOM, PW = 0.095, 0.352, 12.2
+pic = s.shapes.add_picture(str(DEMO_PNG), Inches(0.55), Inches(1.62), width=Inches(PW))
+pic.crop_top = CROP_TOP
+pic.crop_bottom = CROP_BOTTOM
+pic.height = Inches(PW * 810 / 1400 * (1 - CROP_TOP - CROP_BOTTOM))
+text(s, 0.6, 5.55, 12.1, 0.32, [{"t": [("Blue", {"bold": True, "color": RGBColor(0x1D, 0x4E, 0xD8)}), (" = what the demo uses  ·  ", {}),
+                                       ("purple", {"bold": True, "color": RGBColor(0x7C, 0x3A, 0xED)}), (" = production  ·  ", {}),
+                                       ("grey dashed", {"bold": True}), (" = not built yet  ·  ", {}),
+                                       ("red numbers", {"bold": True, "color": RED}), (" = where we check (next slide)", {})],
+                                 "size": 12, "color": MUTED}])
+cards = [("Real", TEAL_SOFT, NAVY, "approval + resume · write keys · cost limit", FONT),
+         ("Stand-ins", AMBER_SOFT, NAVY, "SQLite · YAML files · fake logins", FONT),
+         ("Not built yet", LIGHT, NAVY, "token broker · team budgets", FONT),
+         ("Try it", NAVY, AMBER, "python -m gateway.selftest", MONO)]
+for i, (h, fill, hc, d, f) in enumerate(cards):
+    x = 0.6 + i * 3.05
+    box(s, x, 5.95, 2.93, 0.85, fill)
+    text(s, x + 0.15, 5.95, 2.7, 0.85, [{"t": h, "size": 13, "bold": True, "color": hc},
+                                        {"t": d, "size": 11 if f == FONT else 10, "font": f,
+                                         "color": WHITE if fill == NAVY else INK}], anchor=MSO_ANCHOR.MIDDLE)
+notes(s, "Key line: Same design, running on my laptop.\n\n"
+         "Say: \"To check the design holds up, I built a small version of it. Same components as the architecture slide, but "
+         "small: FastAPI, one worker thread, SQLite, YAML files. It runs a real CI triage agent against GitHub and Claude.\"\n"
+         "- Real: the run pauses for approval and resumes from the database; every write gets a key and is never repeated, even "
+         "after a timeout or a crash; each run has a cost in euros and stops at its limit.\n"
+         "- Stand-ins: SQLite instead of PostgreSQL, YAML files instead of registry tables, fake logins instead of Entra ID.\n"
+         "- Not built: the token broker (every GitHub call still uses my own login) and team budgets.\n"
+         "- Demo if asked: python -m gateway.selftest runs approval, both timeout cases, crash recovery and the cost limit in "
+         "seconds, with a fake model and fake GitHub, no API key needed.")
+
+# =====================================================================
+# 6. Who owns what + where we check
 # =====================================================================
 s = new_slide(6, "Who owns what, and where we check", "Model output is never trusted. It's checked before every tool call.")
-box(s, 0.6, 1.75, 5.6, 2.65, BLUE_SOFT)
-text(s, 0.85, 1.75, 5.2, 2.65,
-     [{"t": "The gateway owns", "size": 18, "bold": True, "color": NAVY, "after": 6}] +
-     [{"t": t, "size": 15, "bullet": True, "after": 4} for t in
-      ["Login check and calling tools as the user", "Model choice and talking to providers",
-       "Approval before writes", "Saving state, pause and resume", "Logs, audit and cost"]],
-     anchor=MSO_ANCHOR.MIDDLE)
-box(s, 0.6, 4.6, 5.6, 2.22, AMBER_SOFT)
-text(s, 0.85, 4.6, 5.2, 2.22,
-     anchor=MSO_ANCHOR.MIDDLE, paras=
-     [{"t": "The product team owns", "size": 18, "bold": True, "color": NAVY, "after": 6}] +
-     [{"t": t, "size": 15, "bullet": True, "after": 4} for t in
-      ["The agent's prompt and instructions", "Which tools the agent needs",
-       "The app where people chat and approve", "Answer quality and their own tests"]])
+# --- the request path: who owns each box (color) and where we check (red numbers) ---
+COLS = [0.6, 3.1, 5.6, 8.1, 10.6]
+BW, BH = 1.95, 0.85
+R1, R2 = 1.85, 3.3                       # row tops
 
-section_head(s, 6.6, 1.7, 6, "Trust boundaries")
-tb = [("Employee → gateway", "Verify the login token with company SSO."),
-      ("Model output → tool call", "Not trusted. Check tool list, input format and approval rule."),
-      ("Gateway → model providers", "Data leaves the company: only registry-allowed models and regions."),
-      ("Gateway → tools", "Use the employee's token, so the tool enforces their permissions.")]
-for i, (h, d) in enumerate(tb):
-    y = 2.15 + i * 0.78
-    badge(s, 6.6, y + 0.12, 0.42, str(i + 1), fill=RED, color=WHITE)
-    text(s, 7.2, y, 5.5, 0.72, [{"t": h, "size": 14, "bold": True}, {"t": d, "size": 13, "color": INK}],
-         anchor=MSO_ANCHOR.MIDDLE)
-section_head(s, 6.6, 5.3, 6, "Two identities", size=16)
-for i, (h, d) in enumerate([("Employee's (delegated)", "Every tool call on user data"),
-                            ("Gateway's own (workload)", "Model calls, logs, background checks")]):
-    x = 6.6 + i * 3.1
-    box(s, x, 5.72, 2.95, 1.1, LIGHT)
-    text(s, x + 0.15, 5.72, 2.7, 1.1, [{"t": h, "size": 14, "bold": True, "color": TEAL},
-                                       {"t": d, "size": 13}], anchor=MSO_ANCHOR.MIDDLE)
+
+def node(x, y, name, detail, owner):
+    """owner: 'team' (amber), 'gateway' (navy), 'outside' (white)."""
+    fill, nc, dc, ln = {"team": (AMBER_SOFT, NAVY, INK, None), "gateway": (NAVY, WHITE, LINE, None),
+                        "outside": (WHITE, NAVY, MUTED, LINE)}[owner]
+    box(s, x, y, BW, BH, fill, line=ln, line_w=1.0)
+    text(s, x, y, BW, BH, [{"t": name, "size": 14, "bold": True, "color": nc, "align": PP_ALIGN.CENTER},
+                           {"t": detail, "size": 10, "font": MONO, "color": dc, "align": PP_ALIGN.CENTER}],
+         anchor=MSO_ANCHOR.MIDDLE, margin=0.05)
+
+
+node(COLS[0], R1, "Employee", "browser", "outside")
+node(COLS[1], R1, "Team app", "chat · approve", "team")
+node(COLS[2], R1, "API", "login check", "gateway")
+node(COLS[3], R1, "Run engine", "the loop", "gateway")
+node(COLS[4], R1, "Model providers", "outside the company", "outside")
+node(COLS[1], R2, "Agent definition", "prompt · tools", "team")
+node(COLS[2], R2, "Registry", "agents · tools", "gateway")
+node(COLS[3], R2, "Tool runner", "rules · approval", "gateway")
+node(COLS[4], R2, "Enterprise tools", "docs · issues · git", "outside")
+mid1, mid2 = R1 + BH / 2, R2 + BH / 2
+for a, b in [(0, 1), (1, 2), (2, 3), (3, 4)]:
+    arrow(s, COLS[a] + BW, mid1, COLS[b] - 0.02, mid1)
+arrow(s, COLS[1] + BW, mid2, COLS[2] - 0.02, mid2)                       # definition -> registry
+arrow(s, COLS[2] + BW, R2 + 0.15, COLS[3] - 0.02, R1 + BH - 0.12)        # registry -> run engine
+arrow(s, COLS[3] + BW / 2, R1 + BH, COLS[3] + BW / 2, R2 - 0.02)         # run engine -> tool runner
+arrow(s, COLS[3] + BW, mid2, COLS[4] - 0.02, mid2)                       # tool runner -> tools
+for num, (bx, by) in enumerate([(COLS[2] - 0.275, mid1), (COLS[3] + BW / 2, (R1 + BH + R2) / 2),
+                                (COLS[4] - 0.275, mid1), (COLS[4] - 0.275, mid2)], start=1):
+    badge(s, bx - 0.19, by - 0.19, 0.38, str(num), fill=RED, color=WHITE, size=12)
+
+# --- the four checks, one line each ---
+checks = [("Is it really them?", "SSO checks the login"),
+          ("Is the request allowed?", "tool list · input · approval"),
+          ("May this data leave?", "approved models + regions"),
+          ("Act as the employee", "their token, their permissions")]
+for i, (h, d) in enumerate(checks):
+    x = 0.6 + i * 3.06
+    box(s, x, 4.5, 2.94, 0.95, LIGHT)
+    badge(s, x + 0.15, 4.75, 0.45, str(i + 1), fill=RED, color=WHITE)
+    text(s, x + 0.72, 4.5, 2.15, 0.95, [{"t": h, "size": 14, "bold": True}, {"t": d, "size": 12}], anchor=MSO_ANCHOR.MIDDLE)
+
+# --- who owns what ---
+box(s, 0.6, 5.7, 5.95, 1.1, AMBER_SOFT)
+text(s, 0.85, 5.7, 5.5, 1.1, [{"t": "The product team owns", "size": 15, "bold": True, "color": NAVY},
+                              {"t": "the prompt · the tools it needs · its app · answer quality", "size": 13}],
+     anchor=MSO_ANCHOR.MIDDLE)
+box(s, 6.75, 5.7, 5.95, 1.1, NAVY)
+text(s, 7.0, 5.7, 5.5, 1.1, [{"t": "The gateway owns", "size": 15, "bold": True, "color": AMBER},
+                             {"t": "every model + tool call · approval · state · audit + cost", "size": 13, "color": WHITE}],
+     anchor=MSO_ANCHOR.MIDDLE)
 notes(s, "Key line: Model output is never trusted. It's checked before every tool call.\n\n"
+         "- Walk the path left to right: the employee uses the team's app; the app calls the gateway's API; the run engine "
+         "asks the model and, when the model asks for a tool, hands the request to the tool runner. Amber = the team owns it, "
+         "navy = the gateway owns it, white = outside.\n"
+         "- The red numbers are where we check: (1) is it really them, (2) is the model's request allowed, (3) may this data "
+         "leave the company, (4) act as the employee so the tool enforces their permissions.\n"
          "- Prompt injection example: a document says 'ignore your instructions...'. The gateway still only allows tools in "
          "the agent's definition, checks the input format, and requires approval for writes.\n"
-         "- The gateway's own identity is never used to read or write user data.")
+         "- Two identities: the employee's (delegated) for every tool call on user data; the gateway's own (workload) for "
+         "model calls, logs and background checks, never for user data.")
 
 # =====================================================================
-# 7. Runtime happy path
+# 7. One run, end to end (happy path + the write timing out)
 # =====================================================================
-s = new_slide(7, "One run, step by step", "Save each step before acting. While waiting, the run lives only in the database.")
-steps = [
-    ("Start", "API checks the login token; the run is created.", "run id, employee, agent + policy versions, RUNNING"),
-    ("Pick a model", "Registry filter: active, approved, tool use, allowed data.", "model + version, and why"),
-    ("Read docs & issues", "Reads are allowed. Called with the employee's token.", "audit metadata + encrypted content reference"),
-    ("Propose a write", "Model asks for create_issue. A write needs approval.", "exact proposal in protected store; audit metadata, status, expiry"),
-    ("Wait", "No worker held. Minutes or hours.", "nothing new: it's all already saved"),
-    ("Approve", "Employee sees the exact issue. The click brings a fresh token.", "who, when, what they saw"),
-    ("Write", "Save a write record first, then create the issue with a key.", "PENDING → DONE + issue id"),
-    ("Finish", "Model answers with a link to the issue.", "COMPLETED, cost per step"),
-]
-for i, (h, d, saved) in enumerate(steps):
-    row, col = divmod(i, 4)
-    x = 0.6 + col * 3.07
-    y = 1.8 + row * 2.6
-    fill = AMBER_SOFT if h == "Wait" else LIGHT
-    box(s, x, y, 2.85, 2.35, fill)
-    badge(s, x + 0.15, y + 0.15, 0.42, str(i + 1))
-    text(s, x + 0.7, y + 0.15, 2.05, 0.42, [{"t": h, "size": 16, "bold": True, "color": NAVY}], anchor=MSO_ANCHOR.MIDDLE)
-    text(s, x + 0.18, y + 0.68, 2.55, 0.85, [{"t": d, "size": 13}])
-    text(s, x + 0.18, y + 1.5, 2.55, 0.8, [{"t": [("Saved: ", {"bold": True, "color": TEAL}), (saved, {})], "size": 12}])
-    if col < 3:
-        arrow(s, x + 2.86, y + 1.17, x + 3.06, y + 1.17)
-notes(s, "Key line: Save each step before acting. While waiting for approval, the run lives only in the database.\n\n"
-         "- The run pins agent, policy and tool versions at start; resume uses those.\n"
-         "- Write key = run id + step number, e.g. run-123-step-4. It's the same every time that step runs. "
-         "It is also put into the issue (hidden line or label) so we can search for it.\n"
-         "- Token expiry during a long wait is solved by the approval click carrying a fresh token.")
+s = new_slide(7, "One run, end to end", "Save each step before acting. If the write times out: unknown, not failed.")
 
-# =====================================================================
-# 8. Write timeout
-# =====================================================================
-s = new_slide(8, "When the write times out", "Unknown, not failed. Retry only with tracker idempotency; otherwise stop and reconcile.")
-label_box(s, 2.3, 1.75, 4.2, 0.62, RED_SOFT, [{"t": "create_issue times out", "size": 15, "bold": True, "color": RED, "align": PP_ALIGN.CENTER}])
-arrow(s, 4.4, 2.37, 4.4, 2.62)
-label_box(s, 2.3, 2.62, 4.2, 0.62, LIGHT, [{"t": [("Mark the write ", {}), ("UNKNOWN", {"bold": True}), (" (not failed)", {})],
-                                            "size": 15, "align": PP_ALIGN.CENTER}])
-arrow(s, 4.4, 3.24, 4.4, 3.5)
-label_box(s, 1.9, 3.5, 5.0, 0.85, NAVY, [{"t": "Search the tracker for key", "size": 15, "color": WHITE, "align": PP_ALIGN.CENTER},
-                                         {"t": "run-123-step-4", "size": 15, "bold": True, "color": AMBER, "font": MONO, "align": PP_ALIGN.CENTER}])
-outs = [(0.6, GREEN_SOFT, "Found", "Mark DONE, save the issue id. No duplicate."),
-        (3.3, AMBER_SOFT, "No idempotency guarantee", "Do not retry. NEEDS_ATTENTION; reconcile manually."),
-        (6.0, RED_SOFT, "Can't check (tracker down)", "NEEDS_ATTENTION. Tell the employee; check again later.")]
-for x, fill, h, d in outs:
-    arrow(s, 4.4, 4.35, x + 1.2, 5.05)
-    box(s, x, 5.05, 2.4, 1.75, fill)
-    text(s, x + 0.12, 5.1, 2.16, 1.65, [{"t": h, "size": 14, "bold": True, "after": 3}, {"t": d, "size": 14}],
+
+def line(x1, y1, x2, y2, color=MUTED, width=1.75):
+    c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
+    c.line.color.rgb = color
+    c.line.width = Pt(width)
+
+
+# --- the timeline ---
+steps = [("Start", "login checked", LIGHT, NAVY, INK),
+         ("Read", "tools as the employee", LIGHT, NAVY, INK),
+         ("Ask to write", "exact issue saved", LIGHT, NAVY, INK),
+         ("Wait", "hours, nothing held", AMBER_SOFT, NAVY, INK),
+         ("Approve", "exact action, once", LIGHT, NAVY, INK),
+         ("Write", "record first, then call", NAVY, WHITE, LINE)]
+SW, SG, SY, SH = 1.75, 0.32, 1.85, 1.1
+for i, (h, d, fill, hc, dc) in enumerate(steps):
+    x = 0.6 + i * (SW + SG)
+    box(s, x, SY, SW, SH, fill)
+    badge(s, x + 0.12, SY + 0.12, 0.36, str(i + 1), size=12)
+    text(s, x + 0.08, SY + 0.42, SW - 0.16, 0.65, [{"t": h, "size": 16, "bold": True, "color": hc, "align": PP_ALIGN.CENTER},
+                                                   {"t": d, "size": 11, "color": dc, "align": PP_ALIGN.CENTER}])
+    if i < len(steps) - 1:
+        arrow(s, x + SW + 0.02, SY + SH / 2, x + SW + SG - 0.02, SY + SH / 2)
+
+# --- the branch: from "Write" down and back to the left ---
+WX = 0.6 + 5 * (SW + SG) + SW / 2          # centre of the Write box
+BY = 3.45                                  # the branch line
+line(WX, SY + SH, WX, BY)
+line(1.9, BY, WX, BY)
+arrow(s, 1.9, BY, 1.9, 4.28)
+text(s, 3.2, BY - 0.36, 6.0, 0.32, [{"t": "if the write times out", "size": 12, "italic": True, "color": MUTED,
+                                     "align": PP_ALIGN.CENTER}])
+
+RY, RH = 4.3, 1.0
+label_box(s, 0.6, RY, 2.6, RH, RED_SOFT, [{"t": "Write times out", "size": 15, "bold": True, "color": RED, "align": PP_ALIGN.CENTER},
+                                          {"t": "did it happen?", "size": 12, "align": PP_ALIGN.CENTER}])
+arrow(s, 3.22, RY + RH / 2, 3.53, RY + RH / 2)
+label_box(s, 3.55, RY, 2.6, RH, LIGHT, [{"t": "Mark UNKNOWN", "size": 15, "bold": True, "color": NAVY, "align": PP_ALIGN.CENTER},
+                                        {"t": "not failed", "size": 12, "align": PP_ALIGN.CENTER}])
+arrow(s, 6.17, RY + RH / 2, 6.48, RY + RH / 2)
+label_box(s, 6.5, RY, 3.0, RH, NAVY, [{"t": "Look for the key", "size": 15, "bold": True, "color": WHITE, "align": PP_ALIGN.CENTER},
+                                      {"t": "run-881-step-3", "size": 13, "bold": True, "font": MONO, "color": AMBER,
+                                       "align": PP_ALIGN.CENTER}])
+outs = [("Found", "mark DONE, no duplicate", GREEN_SOFT, INK),
+        ("Not found", "no blind retry: a person checks", AMBER_SOFT, INK),
+        ("Can't check", "tell the person, check again later", RED_SOFT, RED)]
+for j, (h, d, fill, hc) in enumerate(outs):
+    oy = 3.62 + j * 0.84
+    arrow(s, 9.52, RY + RH / 2, 9.88, oy + 0.36)
+    box(s, 9.9, oy, 2.8, 0.72, fill)
+    text(s, 10.05, oy, 2.6, 0.72, [{"t": h, "size": 13, "bold": True, "color": hc}, {"t": d, "size": 11}],
          anchor=MSO_ANCHOR.MIDDLE)
-box(s, 8.85, 1.75, 3.85, 5.05, LIGHT)
-text(s, 9.05, 1.85, 3.5, 4.9,
-     [{"t": "The gateway decides — not the model", "size": 16, "bold": True, "color": NAVY, "after": 10}] +
-     sum([[{"t": h, "size": 14, "bold": True, "color": TEAL}, {"t": d, "size": 14, "after": 9}] for h, d in [
-         ("Unknown, not failed", "\"Failed\" invites a blind retry, and a duplicate."),
-         ("Tracker deduplicates the key", "Same key on every retry; one side effect."),
-         ("Retries need tracker support", "A search miss, even twice, cannot prove the write did not happen."),
-         ("Ask a person if unsure", "An interruption beats a duplicate."),
-     ]], []) +
-     [{"t": "Other failures", "size": 14, "bold": True, "color": NAVY, "after": 2},
-      {"t": "Model timeout → retry, then another approved model", "size": 13, "bullet": True, "after": 2},
-      {"t": "Crash → continue from the last saved step", "size": 13, "bullet": True}])
-notes(s, "Key line: Unknown, not failed. Retry only with tracker idempotency; otherwise stop and reconcile.\n\n"
-         "- The background re-check is an example of the gateway's own (workload) identity: no employee is present, "
-         "so it uses read-only access that may only look for the gateway's own keys.\n"
-         "- Other failures: model timeout or rate limit -> retry, then another approved model; bad tool input -> send the "
-         "error back once, then fail the step; read timeout -> retry; crash -> another worker continues from the last saved "
-         "step and tracker idempotency prevents a repeated effect; rejected or expired -> nothing written.")
 
-# =====================================================================
-# 9. Deep dive 1: approval
-# =====================================================================
-s = new_slide(9, "Deep dive 1: Human approval", "The employee approves the exact action, once, for a limited time.")
-box(s, 0.6, 1.75, 6.1, 5.05, WHITE, line=LINE, line_w=1.25)
-text(s, 0.9, 1.9, 5.6, 0.45, [{"t": "The support agent wants to create an issue", "size": 17, "bold": True, "color": NAVY}])
-fields = [("Where", "project BUILD-TOOLS"), ("Title", "Build X fails on main: missing env var"),
-          ("Body", "full text, exactly as it will be sent")]
-for i, (k, v) in enumerate(fields):
-    y = 2.5 + i * 0.52
-    text(s, 0.9, y, 1.0, 0.4, [{"t": k, "size": 14, "bold": True, "color": MUTED}])
-    text(s, 1.9, y, 4.6, 0.4, [{"t": v, "size": 14, "italic": k == "Body"}])
-box(s, 0.9, 4.15, 5.5, 1.2, LIGHT)
-text(s, 1.05, 4.2, 5.2, 1.1, [{"t": "Agent's reason (written by AI)", "size": 13, "bold": True, "color": MUTED},
-                              {"t": "\"The log shows CONFIG_PATH is not set...\"", "size": 14, "italic": True}],
+box(s, 0.6, 6.2, 12.1, 0.6, AMBER_SOFT)
+text(s, 0.8, 6.2, 11.8, 0.6, [{"t": [("The gateway decides, not the model. ", {"bold": True}),
+                                     ("An interruption beats a duplicate.", {})], "size": 14, "align": PP_ALIGN.CENTER}],
      anchor=MSO_ANCHOR.MIDDLE)
-text(s, 0.9, 5.75, 2.2, 0.5, [{"t": "Expires in 23 h", "size": 14, "color": MUTED}], anchor=MSO_ANCHOR.MIDDLE)
-label_box(s, 3.35, 5.7, 1.4, 0.6, WHITE, [{"t": "Reject", "size": 15, "bold": True, "align": PP_ALIGN.CENTER}], line=MUTED)
-label_box(s, 4.95, 5.7, 1.45, 0.6, TEAL, [{"t": "Approve", "size": 15, "bold": True, "color": WHITE, "align": PP_ALIGN.CENTER}])
-text(s, 0.9, 6.38, 5.6, 0.35, [{"t": "Shown by the team's app · rules and record owned by the gateway", "size": 11, "color": MUTED}])
+notes(s, "Key line: Save each step before acting. If the write times out: unknown, not failed.\n\n"
+         "Say (top row, ~30 s): \"The employee starts a run; the login is checked. The agent reads with the employee's token. "
+         "When it wants to write, the exact issue is saved and the run waits, minutes or hours, with nothing in memory. "
+         "The employee approves the exact action once. Then the gateway saves a write record first, and only then calls the tool.\"\n"
+         "Say (branch, ~30 s): \"Now the case from the brief: the write times out. We don't know if the issue was created. "
+         "So it's UNKNOWN, not failed. We look for our key in the tracker. Found: done, no duplicate. Not found: no blind retry, "
+         "a person checks. Can't check: tell the person and check again later.\"\n\n"
+         "What is saved at each step (if asked): start = run id, employee, agent + policy versions, RUNNING; read = every step; "
+         "ask to write = the exact proposal, WAITING_FOR_APPROVAL, 24 h expiry; approve = who, when, fingerprint; write = record "
+         "PENDING, then DONE + issue id.\n"
+         "- Write key = run id + step number (run-881-step-3). The same every time that step runs; hidden in the issue so we can search for it.\n"
+         "- Retry only if the tracker supports idempotency keys. A search miss, even twice, can't prove the write didn't happen.\n"
+         "- The approve click brings a fresh token; resume uses the same agent, policy and tool versions.\n"
+         "- Other failures: model timeout -> retry, then another approved model; read timeout -> retry; crash -> another worker "
+         "continues from the last saved step, and the write record stops a repeat.")
 
-section_head(s, 7.1, 1.7, 5.6, "On approve, the gateway checks")
-checks = ["Same employee who started the run?", "Not expired, not already used?",
-          "Fingerprint matches the saved action?", "Resume on the pinned agent, policy and tool versions"]
-for i, c in enumerate(checks):
-    y = 2.25 + i * 0.85
-    badge(s, 7.1, y + 0.1, 0.45, str(i + 1), fill=NAVY, color=WHITE)
-    text(s, 7.75, y, 4.95, 0.65, [{"t": c, "size": 15, "bold": i == 3}], anchor=MSO_ANCHOR.MIDDLE)
-    if i < 3:
-        arrow(s, 7.325, y + 0.55, 7.325, y + 0.95)
-box(s, 7.1, 5.75, 5.6, 1.05, TEAL_SOFT)
-text(s, 7.3, 5.75, 5.25, 1.05, [{"t": "The tool call uses the fresh token, so the tool itself re-checks permissions.",
-                                 "size": 14}], anchor=MSO_ANCHOR.MIDDLE)
+# =====================================================================
+# 8. Deep dive 1: approval, as it works in the demo
+# =====================================================================
+s = new_slide(8, "Deep dive 1: Human approval", "The employee approves the exact action, once, for a limited time.")
+
+# left: the approval prompt exactly as the demo prints it
+text(s, 0.6, 1.62, 6.4, 0.3, [{"t": "IN THE DEMO: ANNA'S TERMINAL", "size": 11, "bold": True, "color": MUTED}])
+box(s, 0.6, 1.95, 6.4, 3.75, NAVY)
+term = [("$ python -m gateway triage --repo team/brick-app", LINE, False),
+        ("Started run 881 for anna", WHITE, False),
+        ("  [step 1] get_run_logs(run_id=123)", WHITE, False),
+        ("  [step 2] read_file(path='app/config.py')", WHITE, False),
+        ("=" * 46, LINE, False),
+        ("  The agent wants to run: create_issue", AMBER, True),
+        ("  (expires in 24.0 h)", AMBER, False),
+        ("  --- title ---", LINE, False),
+        ("  CI failure on main: CONFIG_PATH not set", WHITE, False),
+        ("  --- body ---  (full text, exactly as sent)", LINE, False),
+        ("=" * 46, LINE, False),
+        ("Approve? [y]es / [n]o / [l]ater: _", AMBER, True)]
+text(s, 0.8, 2.05, 6.05, 3.55, [{"t": t, "size": 13, "font": MONO, "color": c, "bold": b} for t, c, b in term],
+     anchor=MSO_ANCHOR.MIDDLE)
+answers = [("y", "the write runs, once", GREEN_SOFT), ("n", "nothing is written", RED_SOFT),
+           ("l", "the run waits in the DB", AMBER_SOFT)]
+for i, (k, d, fill) in enumerate(answers):
+    x = 0.6 + i * 2.18
+    box(s, x, 5.88, 2.04, 0.92, fill)
+    text(s, x + 0.12, 5.88, 1.85, 0.92, [{"t": k, "size": 18, "bold": True, "font": MONO, "color": NAVY},
+                                         {"t": d, "size": 12}], anchor=MSO_ANCHOR.MIDDLE)
+
+# right: the checks the API runs when the answer arrives
+section_head(s, 7.3, 1.62, 5.4, "On approve, the gateway's API checks", size=16)
+checks = [("The person who started the run?", "403"),
+          ("Still waiting, not already decided?", "409"),
+          ("Not expired (24 h)?", "409"),
+          ("Same fingerprint as the saved action?", "409")]
+for i, (c, code) in enumerate(checks):
+    y = 2.08 + i * 0.56
+    box(s, 7.3, y, 5.4, 0.48, LIGHT)
+    text(s, 7.45, y, 4.3, 0.48, [{"t": c, "size": 13}], anchor=MSO_ANCHOR.MIDDLE)
+    label_box(s, 11.85, y + 0.07, 0.72, 0.34, RED_SOFT, [{"t": code, "size": 11, "bold": True, "font": MONO, "color": RED,
+                                                          "align": PP_ALIGN.CENTER}], margin=0.02)
+section_head(s, 7.3, 4.35, 5.4, "Saved in the approvals table", size=16)
+box(s, 7.3, 4.78, 5.4, 0.92, NAVY)
+text(s, 7.5, 4.78, 5.1, 0.92, [{"t": "key run-881-step-3 · fp aaa1121626c8ecbd", "size": 11, "font": MONO, "color": WHITE},
+                               {"t": "PENDING → APPROVED by anna · used = 1", "size": 11, "font": MONO, "color": AMBER}],
+     anchor=MSO_ANCHOR.MIDDLE)
+box(s, 7.3, 5.88, 5.4, 0.92, TEAL_SOFT)
+text(s, 7.5, 5.88, 5.1, 0.92, [{"t": "Proven by python -m gateway.selftest", "size": 13, "bold": True, "color": NAVY},
+                               {"t": "Ben → 403 · double-click → 409 · changed → 409 · model not asked again",
+                                "size": 11}], anchor=MSO_ANCHOR.MIDDLE)
 notes(s, "Key line: The employee approves the exact action, once, for a limited time.\n\n"
-         "- Rule: read tools need no approval; write tools always do. A gateway rule teams can't switch off.\n"
-         "- Approval record: run id + step, action fingerprint (hash of tool + exact input), approver, time, decision, expiry, used yes/no.\n"
-         "- Fields shown are the real tool input, not the model's description. The AI's reason is marked as AI text.\n"
-         "- If a team ships agent v4 during the wait, a run started on v3 still finishes on v3.")
+         "Say (left): \"This is my demo. When the agent wants to create an issue, the gateway pauses the run and shows the "
+         "exact title and body that will be sent, not a summary written by the model. Anna can say yes, no, or later. "
+         "'Later' is the interesting one: the run just waits in the database, I can even restart the gateway, and come back "
+         "with 'watch 881'.\"\n"
+         "Say (right): \"When the answer arrives, the API checks four things. Only the person who started the run can approve; "
+         "Ben gets a 403. An approval can be used once; a double-click gets a 409. It expires after 24 hours. And the "
+         "fingerprint, a hash of the tool and its exact input, must match what Anna saw; if anything changed, it needs a new "
+         "approval. Then a worker continues the run: it finishes the pending tool call without asking the model again.\"\n\n"
+         "How it works in the code: the tool runner sees a write -> saves the approval (key, fingerprint, expiry) and sets "
+         "the run to WAITING_FOR_APPROVAL -> the worker lets go. POST /runs/{id}/approval runs the checks and sets the run back "
+         "to RUNNING -> a worker picks it up, rebuilds the conversation from the saved steps, and runs the write with the key.\n\n"
+         "In production (differences from the demo): an Approve button in the team's app instead of y/n; the click carries a "
+         "fresh SSO token; the write uses the employee's own GitHub token (the demo still uses my login).\n"
+         "Failure cases (if asked): permissions removed overnight -> the tool refuses with the fresh token; injected text in "
+         "the body -> Anna sees the exact body first; never answers -> expires, nothing written; the tool is disabled during "
+         "the wait -> resume checks and stops.\n"
+         "Trade-offs: every write approved (safe, more clicks); only the initiating employee approves (simple, add team leads "
+         "later). After the pilot: ~100% approval -> consider auto-approve; many rejections -> an agent quality signal.")
 
 # =====================================================================
-# 10. Deep dive 1: failures + trade-offs
+# 9. Deep dive 2: cost controls
 # =====================================================================
-s = new_slide(10, "Approval: failure cases and trade-offs", "Every write needs approval in v1. Pilot data tells us where to relax it.")
-section_head(s, 0.6, 1.65, 6.6, "Failure cases")
-fails = [("Double-click on Approve", "Second click finds it already used. Nothing happens."),
-         ("Approves after expiry", "Refused. Nothing is written."),
-         ("Permissions removed overnight", "Fresh token, so the tool itself refuses."),
-         ("Injected text in the issue body", "The employee sees the exact body before approving."),
-         ("Employee never answers", "The run expires. Nothing is written.")]
-for i, (h, d) in enumerate(fails):
-    y = 2.1 + i * 0.8
-    box(s, 0.6, y, 6.6, 0.7, LIGHT)
-    text(s, 0.8, y, 2.9, 0.7, [{"t": h, "size": 14, "bold": True}], anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 3.8, y, 3.3, 0.7, [{"t": d, "size": 13}], anchor=MSO_ANCHOR.MIDDLE)
-section_head(s, 7.6, 1.65, 5.1, "Trade-offs")
-tos = [("Every write needs approval", "vs only high-risk writes", "Safe and simple; costs some clicks."),
-       ("Gateway owns approval", "vs each team builds its own", "Same safety control for everyone."),
-       ("Resume on pinned versions", "vs always the latest", "Predictable; a fix doesn't reach waiting runs.")]
-for i, (h, alt, why) in enumerate(tos):
-    y = 2.1 + i * 1.33
-    box(s, 7.6, y, 5.1, 1.2, BLUE_SOFT)
-    text(s, 7.8, y, 4.8, 1.2, [{"t": [(h, {"bold": True, "color": NAVY}), ("  " + alt, {"color": MUTED, "size": 12})], "size": 14, "after": 2},
-                               {"t": why, "size": 13}], anchor=MSO_ANCHOR.MIDDLE)
-box(s, 0.6, 6.2, 12.1, 0.62, AMBER_SOFT)
-text(s, 0.8, 6.2, 11.8, 0.62, [{"t": [("After the pilot: ", {"bold": True}),
-                                      ("near-100% approval → consider auto-approve · frequent rejections → an agent quality signal", {})],
-                                "size": 14}], anchor=MSO_ANCHOR.MIDDLE)
-notes(s, "Key line: Every write needs approval in v1. The pilot data tells us where to relax it.\n\n"
-         "More failure cases: a colleague tries to approve -> refused (only the initiating employee in v1); the action changes "
-         "after approval -> fingerprint mismatch, new approval needed; the tool is disabled in the Registry during the wait -> "
-         "resume checks it and stops.\nLater: 'approve by team lead' for higher-risk tools such as code changes.")
+s = new_slide(9, "Deep dive 2: Cost controls", "The team declares a limit. The gateway enforces it.")
+section_head(s, 0.6, 1.65, 6.5, "Three levels of control")
+levels = [("Per call", "Cap output tokens, trim big tool output", "Model router"),
+          ("Per run", "€ limit in the agent definition", "Run engine"),
+          ("Per team", "Monthly budget, alert at 80%", "API")]
+for i, (h, d, who) in enumerate(levels):
+    y = 2.1 + i * 1.57
+    box(s, 0.6, y, 6.5, 1.42, LIGHT)
+    badge(s, 0.8, y + 0.47, 0.48, str(i + 1))
+    text(s, 1.5, y, 3.75, 1.42, [{"t": h, "size": 17, "bold": True, "color": NAVY, "after": 2},
+                                 {"t": d, "size": 14}], anchor=MSO_ANCHOR.MIDDLE)
+    text(s, 5.4, y, 1.6, 1.42, [{"t": "Checked by", "size": 11, "color": MUTED},
+                                {"t": who, "size": 14, "bold": True, "color": TEAL}], anchor=MSO_ANCHOR.MIDDLE)
+section_head(s, 7.5, 1.65, 5.2, "The per-run check")
+label_box(s, 7.5, 2.1, 5.2, 0.75, LIGHT,
+          [{"t": "After each call: tokens × registry price = € added to the run", "size": 14, "align": PP_ALIGN.CENTER}])
+arrow(s, 10.1, 2.85, 10.1, 3.1)
+label_box(s, 7.5, 3.1, 5.2, 0.8, NAVY,
+          [{"t": "Before the next model call:", "size": 13, "color": WHITE, "align": PP_ALIGN.CENTER},
+           {"t": "spent ≥ limit ?", "size": 15, "bold": True, "color": AMBER, "font": MONO, "align": PP_ALIGN.CENTER}])
+arrow(s, 8.75, 3.9, 8.75, 4.2)
+arrow(s, 11.45, 3.9, 11.45, 4.2)
+label_box(s, 7.5, 4.2, 2.5, 1.05, GREEN_SOFT, [{"t": "No", "size": 15, "bold": True}, {"t": "Call the model", "size": 14}])
+label_box(s, 10.2, 4.2, 2.5, 1.05, RED_SOFT, [{"t": "Yes: stop", "size": 15, "bold": True, "color": RED},
+                                              {"t": "Steps are kept", "size": 14}])
+box(s, 7.5, 5.55, 5.2, 1.25, AMBER_SOFT)
+text(s, 7.7, 5.55, 4.8, 1.25, [{"t": "Every run has a cost in €.", "size": 15, "bold": True, "color": NAVY},
+                               {"t": "Every team sees its total.", "size": 15}], anchor=MSO_ANCHOR.MIDDLE)
+notes(s, "Key line: The team declares a limit. The gateway enforces it.\n\n"
+         "Say: \"One run costs very little. Thousands of runs a day from 20 teams, with personal API keys and no limits, is how "
+         "a surprise bill happens. The gateway sees every model call, so it's the one place that can control cost.\"\n"
+         "- Per call: output token caps; tools trim big outputs (only the end of a long build log).\n"
+         "- Per run: max_cost_per_run_eur in the agent definition. Prices come from the model registry. Checked BEFORE each "
+         "model call, because money spent can't be taken back. Over the limit: FAILED, reason in the audit log, steps kept.\n"
+         "- Per team: the API sums this month's cost when a run starts; blocks new runs when the budget is used up; warns at 80%.\n"
+         "- In my demo: per call and per run are built (prices in models.yaml, the check in worker.py, self-test case F stops a "
+         "run after one call). Team budgets are designed, not built.\n\n"
+         "Failure cases (if asked): the agent loops -> max_steps or the € limit stops it; one call costs more than expected -> "
+         "over by at most one call; budget runs out during an approval wait -> let that run finish, block only new runs; a useful "
+         "run hits its limit -> raise it and resume, no paying twice; prices change -> update the registry once.\n"
+         "Trade-offs: hard stop vs only warnings; check before each call vs estimate up front; warn at 80% then block. "
+         "After the pilot: limits from real data (2x p95 run cost), prompt caching, cheaper models for easy steps.")
 
 # =====================================================================
-# 11. Deep dive 2: onboarding
+# 10. Alternatives, open questions, delivery + validation, close
 # =====================================================================
-s = new_slide(11, "Deep dive 2: Agent onboarding", "The safe way must be the easy way.")
-flow = ["Write the agent definition", "Try it in the sandbox", "Add 10–30 test tasks", "Go to production", "Live, with a dashboard"]
-for i, f in enumerate(flow):
-    x = 0.6 + i * 2.45
-    c = box(s, x, 1.75, 2.55, 0.95, NAVY if i != 3 else TEAL, shape=MSO_SHAPE.CHEVRON if i else MSO_SHAPE.PENTAGON)
-    text(s, x + (0.55 if i else 0.15), 1.75, 1.65 if i else 2.0, 0.95,
-         [{"t": f"{i + 1}  {f}", "size": 13, "bold": True, "color": WHITE}], anchor=MSO_ANCHOR.MIDDLE)
-text(s, 7.95, 2.75, 3.0, 0.35, [{"t": "reads: automatic · writes: short review", "size": 12, "color": TEAL, "bold": True}])
-yaml = ["agent: eng-support-agent", "version: 3", "owner: team-devex", "model:", "  needs: [tool_use]",
-        "  data: internal", "tools:", "  - docs.search      # read", "  - issues.read      # read",
-        "  - issues.create    # write → approval", "limits:", "  max_steps: 15", "  max_cost_per_run_eur: 0.50"]
-box(s, 0.6, 3.3, 6.5, 3.5, NAVY)
-text(s, 0.85, 3.4, 6.1, 3.35, [{"t": l, "size": 13, "font": MONO, "color": AMBER if l.endswith("approval") else WHITE}
-                               for l in yaml], anchor=MSO_ANCHOR.MIDDLE)
-text(s, 0.6, 3.0, 6.5, 0.3, [{"t": "THE AGENT DEFINITION — the one file a team registers", "size": 11, "bold": True, "color": MUTED}])
-section_head(s, 7.5, 3.25, 5.2, "Three API calls for the team's app", size=16)
-apis = [("POST /runs", "start a run"), ("GET /runs/{id}", "status, steps, approval card"),
-        ("POST /runs/{id}/approval", "approve or reject")]
-for i, (e, d) in enumerate(apis):
-    y = 3.72 + i * 0.6
-    text(s, 7.5, y, 5.2, 0.5, [{"t": [(e, {"font": MONO, "bold": True, "color": NAVY}), ("  " + d, {})], "size": 13}],
-         anchor=MSO_ANCHOR.MIDDLE)
-box(s, 7.5, 5.65, 5.2, 1.15, AMBER_SOFT)
-text(s, 7.7, 5.65, 1.9, 1.15, [{"t": "1 day", "size": 32, "bold": True, "color": NAVY}], anchor=MSO_ANCHOR.MIDDLE)
-text(s, 9.55, 5.65, 3.05, 1.15, [{"t": "v1 goal: from idea to a first sandbox run", "size": 14}], anchor=MSO_ANCHOR.MIDDLE)
-notes(s, "Key line: The safe way must be the easy way. First run within one day.\n\n"
-         "- The team says WHAT it needs; the gateway decides HOW.\n"
-         "- Versioned: each run keeps the version it started with; easy rollback if a new prompt is worse.\n"
-         "- New tools: one contract (name + input format, read or write, accepts the employee's token, writes findable by key). "
-         "New read tools by the team; new write tools get a review.\n"
-         "- A thin Python SDK wraps the three calls. No provider-specific code in teams.")
-
-# =====================================================================
-# 12. Deep dive 2: DX + failures + trade-offs
-# =====================================================================
-s = new_slide(12, "Onboarding: what makes it easy, and the real risk", "The real risk is teams going around the gateway, so I'd measure it.")
-section_head(s, 0.6, 1.65, 6, "What makes it easy (v1 priorities)")
-dx = [("Sandbox", "Fake tools and test data. No real writes possible."),
-      ("Clear errors", "\"denied: issues.create needs approval\" beats \"403\"."),
-      ("Trace view per run", "Steps, model, tools, rule decisions and cost."),
-      ("One golden-path tutorial", "Plus office hours during the pilot.")]
-for i, (h, d) in enumerate(dx):
-    y = 2.1 + i * 1.18
-    box(s, 0.6, y, 6.0, 1.05, LIGHT)
-    badge(s, 0.8, y + 0.29, 0.46, str(i + 1), fill=TEAL, color=WHITE)
-    text(s, 1.45, y, 5.0, 1.05, [{"t": h, "size": 16, "bold": True, "color": NAVY}, {"t": d, "size": 14}],
-         anchor=MSO_ANCHOR.MIDDLE)
-box(s, 7.0, 2.1, 5.7, 2.2, RED_SOFT)
-text(s, 7.25, 2.15, 5.3, 2.1, [{"t": "Main risk: teams bypass the gateway", "size": 17, "bold": True, "color": RED, "after": 4},
-                               {"t": "Because it's slower or limiting. Measure it:", "size": 14, "after": 2}] +
-     [{"t": t, "size": 14, "bullet": True, "bullet_color": RED} for t in
-      ["Time to first run for a new team", "Latency the gateway adds", "Teams still calling models directly"]],
-     anchor=MSO_ANCHOR.MIDDLE)
-section_head(s, 7.0, 4.45, 5.7, "Trade-offs", size=16)
-for i, (h, d) in enumerate([("Definition file, not team code", "easier to secure; less freedom"),
-                            ("One golden path", "do one thing well before every framework"),
-                            ("Self-service reads, reviewed writes", "fast where risk is low")]):
-    y = 4.9 + i * 0.64
-    text(s, 7.0, y, 5.7, 0.58, [{"t": [(h, {"bold": True, "color": NAVY}), (" — " + d, {})], "size": 14}],
-         anchor=MSO_ANCHOR.MIDDLE)
-notes(s, "Key line: The real risk is teams going around the gateway, so I'd measure it.\n\n"
-         "Other failure cases: a definition asks for too many tools -> write tools need review, monthly report of unused tools; "
-         "a new prompt version is worse -> CI tests + one-step rollback; breaking API change -> version API and definitions, "
-         "support the old version for a fixed period.\n"
-         "After the pilot: TypeScript SDK, tools as MCP servers, custom steps inside the gateway's loop if teams need them.")
-
-# =====================================================================
-# 13. Trade-offs + open questions
-# =====================================================================
-s = new_slide(13, "Key trade-offs and open questions", "Here is what I gave up, and what I still need to find out.")
-text(s, 0.6, 1.65, 4.0, 0.35, [{"t": "DECISION", "size": 11, "bold": True, "color": MUTED}])
-text(s, 4.3, 1.65, 3.0, 0.35, [{"t": "WHAT I GIVE UP", "size": 11, "bold": True, "color": MUTED}])
-dec = [("Gateway makes every call", "One more hop per call"),
-       ("Gateway runs the loop", "Teams have less freedom"),
-       ("Normal database for state", "More own code; revisit a workflow engine if it grows"),
-       ("Rule-based model choice", "Not always the cheapest model"),
-       ("Metadata-only logs", "Harder debugging")]
-for i, (h, d) in enumerate(dec):
-    y = 2.0 + i * 0.95
-    box(s, 0.6, y, 7.0, 0.83, LIGHT)
-    text(s, 0.8, y, 3.4, 0.83, [{"t": h, "size": 15, "bold": True, "color": NAVY}], anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 4.3, y, 3.2, 0.83, [{"t": d, "size": 14}], anchor=MSO_ANCHOR.MIDDLE)
-section_head(s, 8.0, 1.6, 4.7, "Open questions")
-qs = [("Can we search the issue tracker for our write key?", "Tool owners"),
-      ("Do all tools accept a user-delegated token?", "Identity team"),
-      ("Which data may go to which provider and region?", "Security and legal")]
+s = new_slide(10, "Trade-offs, open questions and the plan", "Start narrow, prove it is safe, then widen.")
+# column 1: alternatives and trade-offs
+section_head(s, 0.6, 1.62, 4.2, "Alternatives and trade-offs", size=16)
+tos = [("Gateway runs the loop", "vs each team runs its own", "team freedom"),
+       ("Every write needs approval", "vs only high-risk writes", "more clicks"),
+       ("Employee's token for tools", "vs one powerful gateway account", "needs tools that accept it")]
+for i, (h, alt, give) in enumerate(tos):
+    y = 2.05 + i * 1.25
+    box(s, 0.6, y, 4.2, 1.12, BLUE_SOFT)
+    text(s, 0.78, y, 3.9, 1.12, [{"t": h, "size": 14, "bold": True, "color": NAVY},
+                                 {"t": alt, "size": 12, "color": MUTED},
+                                 {"t": [("Give up: ", {"bold": True}), (give, {})], "size": 12}], anchor=MSO_ANCHOR.MIDDLE)
+# column 2: open questions
+section_head(s, 5.0, 1.62, 3.5, "Open questions", size=16)
+qs = [("Can we search the tracker for our write key?", "tool owners"),
+      ("Do all tools accept a user token?", "identity team"),
+      ("Which data may go to which provider?", "security, legal")]
 for i, (q, who) in enumerate(qs):
-    y = 2.0 + i * 1.6
-    box(s, 8.0, y, 4.7, 1.45, AMBER_SOFT)
-    badge(s, 8.18, y + 0.18, 0.42, "?", fill=AMBER, color=NAVY, size=16)
-    text(s, 8.75, y + 0.1, 3.8, 1.25, [{"t": q, "size": 15, "bold": True, "after": 3},
-                                       {"t": "Ask: " + who, "size": 13, "color": MUTED}], anchor=MSO_ANCHOR.MIDDLE)
-notes(s, "Key line: Here is what I gave up, and what I still need to find out.\n\n"
-         "More decisions: employee's token vs one powerful gateway account (depends on tools accepting user tokens); "
-         "every write approved (more clicks); check-then-retry on timeout (needs searchable keys).\n"
-         "More open questions: how long may a run wait for approval (assumed 24 h)? Where can full content be kept for debugging, and how long?\n"
-         "Postponed: code changes, background agents, multi-agent, automatic undo, smart routing, TypeScript SDK, MCP tools.")
-
-# =====================================================================
-# 14. Delivery
-# =====================================================================
-s = new_slide(14, "Delivery plan", "Start narrow, prove it is safe, then widen.")
-phases = [("Foundations", "Weeks 1–3", "API, run engine, store, one model provider, two read tools, audit log",
-           "A read-only agent runs end to end in the sandbox"),
-          ("Safe writes", "Weeks 4–7", "Approval flow, tracker idempotency contract, timeout handling, second provider",
-           "Zero duplicates in 1,000 fault-injection runs; no blind retry without tracker support"),
-          ("Pilot", "Weeks 8–11", "The support agent with one real team, behind a feature flag",
-           "Used weekly, no security incidents"),
-          ("Second team", "Weeks 12–14", "A different agent, onboarded from docs and SDK only",
-           "First sandbox run within a day, no gateway code changes")]
-for i, (h, wk, build, done) in enumerate(phases):
-    x = 0.6 + i * 3.07
-    box(s, x, 1.75, 2.85, 3.1, LIGHT)
-    badge(s, x + 0.15, 1.9, 0.42, str(i + 1))
-    text(s, x + 0.7, 1.88, 2.1, 0.5, [{"t": h, "size": 16, "bold": True, "color": NAVY},
-                                      {"t": wk, "size": 12, "bold": True, "color": MUTED}])
-    text(s, x + 0.18, 2.6, 2.55, 1.0, [{"t": build, "size": 14}])
-    box(s, x + 0.12, 3.6, 2.61, 1.12, WHITE)
-    text(s, x + 0.25, 3.6, 2.4, 1.12, [{"t": "Done when", "size": 12, "bold": True, "color": TEAL},
-                                       {"t": done, "size": 13, "bold": True}], anchor=MSO_ANCHOR.MIDDLE)
-    if i < 3:
-        arrow(s, x + 2.86, 3.3, x + 3.06, 3.3)
-box(s, 0.6, 5.1, 4.4, 1.7, AMBER_SOFT)
-text(s, 0.8, 5.1, 1.0, 1.7, [{"t": "0", "size": 60, "bold": True, "color": NAVY}], anchor=MSO_ANCHOR.MIDDLE)
-text(s, 1.75, 5.1, 3.15, 1.7, [{"t": "duplicate writes", "size": 18, "bold": True},
-                               {"t": "the one non-negotiable pilot metric", "size": 14}], anchor=MSO_ANCHOR.MIDDLE)
-box(s, 5.25, 5.1, 7.45, 1.7, NAVY)
-text(s, 5.5, 5.1, 7.0, 1.7,
-     [{"t": "Validated by", "size": 13, "bold": True, "color": AMBER, "after": 3},
-      {"t": "unit tests per status change · fault injection (kill workers, time out writes, deliver twice) · "
-            "contract tests per tool · security review · each team's tests in CI", "size": 13, "color": WHITE}],
-     anchor=MSO_ANCHOR.MIDDLE)
+    y = 2.05 + i * 1.25
+    box(s, 5.0, y, 3.45, 1.12, AMBER_SOFT)
+    badge(s, 5.13, y + 0.36, 0.4, "?", fill=AMBER, color=NAVY, size=14)
+    text(s, 5.65, y, 2.72, 1.12, [{"t": q, "size": 13, "bold": True}, {"t": "Ask: " + who, "size": 11, "color": MUTED}],
+         anchor=MSO_ANCHOR.MIDDLE)
+# column 3: delivery and validation
+section_head(s, 8.65, 1.62, 4.1, "Delivery and validation", size=16)
+phases = [("Foundations", "a read-only agent runs in a sandbox"),
+          ("Safe writes", "0 duplicates in 1,000 injected timeouts"),
+          ("Pilot", "one team, weekly, no incidents"),
+          ("Second team", "first run within a day")]
+for i, (h, done) in enumerate(phases):
+    y = 2.05 + i * 0.94
+    box(s, 8.65, y, 4.05, 0.82, LIGHT)
+    badge(s, 8.78, y + 0.19, 0.44, str(i + 1))
+    text(s, 9.35, y, 3.3, 0.82, [{"t": h, "size": 14, "bold": True, "color": NAVY},
+                                 {"t": [("Done when: ", {"bold": True, "color": TEAL}), (done, {})], "size": 11}],
+         anchor=MSO_ANCHOR.MIDDLE)
+box(s, 0.6, 5.92, 12.1, 0.88, NAVY)
+text(s, 0.9, 5.92, 11.5, 0.88, [{"t": "\"Zero duplicate writes is the one number that must not move. Start narrow, prove it is safe, then widen.\"",
+                                 "size": 16, "bold": True, "color": AMBER, "align": PP_ALIGN.CENTER}], anchor=MSO_ANCHOR.MIDDLE)
 notes(s, "Key line: Start narrow, prove it is safe, then widen.\n\n"
-         "Why this order: reads are low-risk, so first; writes are the biggest risk, so proven in a test setting before real users.\n"
-         "Pilot metrics: duplicate writes = 0, successful runs rising, approval vs rejection rate, latency added, cost per run, time to first run.\n"
-         "Operating: alerts on runs stuck in NEEDS_ATTENTION or waiting too long, error rate per provider and tool, budget, latency. "
-         "Business-hours on-call. A retired model in the registry: the router stops picking it and owning teams are alerted.\n\n"
+         "Say (left): \"Three choices I made, and what each costs me.\" More decisions if asked: a normal database for state "
+         "(vs a workflow engine like Temporal; revisit if it grows); rule-based model choice (easy to audit, maybe not always "
+         "cheapest); metadata-only logs (harder debugging); a hard cost limit per run.\n"
+         "Say (middle): \"Three things I'd need to find out before committing.\" Also open: how long may a run wait for approval "
+         "(I assumed 24 h)? Who sets team budgets and keeps prices up to date?\n"
+         "Say (right): \"Four phases, about three months, each with a test it must pass.\" Reads first because they're low risk; "
+         "writes are proven with fault injection before real users touch them.\n"
+         "Validated by: unit tests per status change, fault injection (kill workers, time out writes, deliver twice), contract "
+         "tests per tool, a security review with prompt-injection tests, each team's tests in CI. Pilot metrics: duplicate "
+         "writes = 0, approval vs rejection rate, cost per run and per team, time to first run.\n\n"
          "Closing: The pilot will show where I'm wrong. The first things I'd watch are duplicate writes, which must stay at zero, "
-         "and approval rejections. I'd rather start narrow and safe, and earn the right to widen.")
+         "approval rejections, and cost per team. I'd rather start narrow and safe, and earn the right to widen.")
 
 prs.save(OUT)
 print(f"saved {OUT}")

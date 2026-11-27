@@ -14,4 +14,5 @@ tools:
   - create_issue       # write -> always needs approval
 limits:
   max_steps: 15
+  max_cost_per_run_eur: 0.10   # the gateway stops the run before it spends more
 users: [anna]          # who may start this agent (demo only)

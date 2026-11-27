@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 810" width="1400" height="810" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <marker id="arrowgrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="810" fill="#ffffff"/>
+
+  <!-- title -->
+  <text x="30" y="42" font-size="24" font-weight="700" fill="#1f2937">Mini gateway demo — what actually runs (gateway/)</text>
+  <text x="30" y="66" font-size="13" fill="#6b7280">Same boxes as the tech stack view. Blue = the tool the demo uses · purple = what it becomes in production · grey dashed = not built yet.</text>
+
+  <!-- ============ ZONES ============ -->
+  <rect x="20" y="85" width="1045" height="620" rx="14" fill="none" stroke="#6b7280" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="35" y="108" font-size="15" font-weight="700" fill="#374151">My laptop</text>
+
+  <rect x="35" y="120" width="235" height="375" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="45" y="145" font-size="14" font-weight="700" fill="#92400e">Terminal 2: Anna's "team app"</text>
+
+  <rect x="285" y="120" width="750" height="375" rx="10" fill="#e0ecff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="300" y="145" font-size="14" font-weight="700" fill="#1e40af">Terminal 1: python -m gateway serve — one Python process</text>
+
+  <rect x="35" y="545" width="1015" height="145" rx="10" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="45" y="568" font-size="14" font-weight="700" fill="#6b7280">Not built in the demo (production has these)</text>
+
+  <rect x="1085" y="120" width="295" height="375" rx="10" fill="#fdf2f8" stroke="#be185d" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="1100" y="145" font-size="14" font-weight="700" fill="#9d174d">Internet</text>
+
+  <!-- ============ TEAM APP ZONE ============ -->
+  <rect x="50" y="165" width="205" height="110" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <text x="152" y="186" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Team app</text>
+  <text x="152" y="205" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">gateway CLI (urllib)</text>
+  <text x="152" y="223" font-size="11" fill="#4b5563" text-anchor="middle">python -m gateway triage</text>
+  <text x="152" y="239" font-size="11" fill="#4b5563" text-anchor="middle">--as anna · watch · show</text>
+  <text x="152" y="261" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: React page + Python SDK</text>
+
+  <rect x="50" y="300" width="205" height="110" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+  <text x="152" y="321" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Agent definition</text>
+  <text x="152" y="340" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">YAML + Markdown files</text>
+  <text x="152" y="358" font-size="11" fill="#4b5563" text-anchor="middle">agents/ci-triage-agent.yaml</text>
+  <text x="152" y="374" font-size="11" fill="#4b5563" text-anchor="middle">agents/prompts/triage.md</text>
+  <text x="152" y="396" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: team repo, sent by CI</text>
+
+  <!-- ============ GATEWAY: row 1 ============ -->
+  <rect x="300" y="165" width="230" height="82" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="415" y="185" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">API</text>
+  <text x="415" y="204" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">FastAPI + Uvicorn</text>
+  <text x="415" y="221" font-size="11" fill="#4b5563" text-anchor="middle">api.py · 127.0.0.1:8765 · fake logins</text>
+  <text x="415" y="238" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: same, on AKS, Entra ID login</text>
+
+  <rect x="545" y="165" width="230" height="82" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="660" y="185" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Run engine</text>
+  <text x="660" y="204" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">One worker thread</text>
+  <text x="660" y="221" font-size="11" fill="#4b5563" text-anchor="middle">worker.py · loop · pause · cost limit</text>
+  <text x="660" y="238" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: many worker pods</text>
+
+  <rect x="790" y="165" width="230" height="82" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="905" y="185" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Model router</text>
+  <text x="905" y="204" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">Anthropic Python SDK</text>
+  <text x="905" y="221" font-size="11" fill="#4b5563" text-anchor="middle">router.py · reads models.yaml</text>
+  <text x="905" y="238" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: + OpenAI SDK, AI Foundry</text>
+
+  <!-- ============ GATEWAY: row 2 ============ -->
+  <path d="M300,290 a115,10 0 0,1 230,0 v68 a115,10 0 0,1 -230,0 z" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <path d="M300,290 a115,10 0 0,0 230,0" fill="none" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="415" y="312" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Run store</text>
+  <text x="415" y="328" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">SQLite</text>
+  <text x="415" y="342" font-size="11" fill="#4b5563" text-anchor="middle">data/gateway.db · store.py</text>
+  <text x="415" y="356" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: Azure PostgreSQL</text>
+
+  <rect x="545" y="280" width="230" height="82" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="660" y="300" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Tool runner</text>
+  <text x="660" y="319" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">tool_runner.py + tools.py</text>
+  <text x="660" y="336" font-size="11" fill="#4b5563" text-anchor="middle">reuses triage/tools.py · write keys</text>
+  <text x="660" y="353" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: same idea, GitHub REST API</text>
+
+  <rect x="790" y="280" width="230" height="82" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="905" y="300" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Audit + cost log</text>
+  <text x="905" y="319" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">JSONL file</text>
+  <text x="905" y="336" font-size="11" fill="#4b5563" text-anchor="middle">data/audit.jsonl · audit.py · € per call</text>
+  <text x="905" y="353" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: OpenTelemetry → Grafana</text>
+
+  <!-- ============ GATEWAY: row 3 ============ -->
+  <path d="M300,405 a115,10 0 0,1 230,0 v68 a115,10 0 0,1 -230,0 z" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <path d="M300,405 a115,10 0 0,0 230,0" fill="none" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="415" y="427" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Registry</text>
+  <text x="415" y="443" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">YAML files + PyYAML</text>
+  <text x="415" y="457" font-size="11" fill="#4b5563" text-anchor="middle">agents/*.yaml · models.yaml</text>
+  <text x="415" y="471" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: PostgreSQL tables</text>
+
+  <rect x="545" y="395" width="230" height="82" rx="8" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="660" y="415" font-size="14" font-weight="600" fill="#6b7280" text-anchor="middle">Token broker</text>
+  <text x="660" y="434" font-size="12" font-weight="600" fill="#6b7280" text-anchor="middle">placeholder only</text>
+  <text x="660" y="451" font-size="11" fill="#6b7280" text-anchor="middle">every user = my own gh login</text>
+  <text x="660" y="468" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: GitHub App, Anna's token</text>
+
+  <rect x="790" y="395" width="230" height="82" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="905" y="415" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Secret store</text>
+  <text x="905" y="434" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">.env file + python-dotenv</text>
+  <text x="905" y="451" font-size="11" fill="#4b5563" text-anchor="middle">ANTHROPIC_API_KEY</text>
+  <text x="905" y="468" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: Azure Key Vault</text>
+
+  <!-- ============ INTERNET ============ -->
+  <rect x="1100" y="165" width="265" height="82" rx="8" fill="#ffffff" stroke="#be185d" stroke-width="1.5"/>
+  <text x="1232" y="185" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">Model provider</text>
+  <text x="1232" y="204" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">Anthropic API</text>
+  <text x="1232" y="221" font-size="11" fill="#4b5563" text-anchor="middle">claude-haiku-5-5 (cheapest approved)</text>
+  <text x="1232" y="238" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: + Azure OpenAI (EU)</text>
+
+  <rect x="1100" y="300" width="265" height="100" rx="8" fill="#ffffff" stroke="#be185d" stroke-width="1.5"/>
+  <text x="1232" y="321" font-size="14" font-weight="600" fill="#111827" text-anchor="middle">GitHub</text>
+  <text x="1232" y="340" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">gh CLI (subprocess)</text>
+  <text x="1232" y="357" font-size="11" fill="#4b5563" text-anchor="middle">Actions logs · code · Issues</text>
+  <text x="1232" y="373" font-size="11" fill="#4b5563" text-anchor="middle">write key hidden in the issue</text>
+  <text x="1232" y="391" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: REST API as Anna</text>
+
+  <text x="1232" y="432" font-size="11" fill="#9d174d" text-anchor="middle">Only these two leave my laptop.</text>
+  <text x="1232" y="448" font-size="11" fill="#9d174d" text-anchor="middle">Logs and code go to Anthropic;</text>
+  <text x="1232" y="464" font-size="11" fill="#9d174d" text-anchor="middle">the audit log stays metadata only.</text>
+
+  <!-- ============ NOT BUILT ============ -->
+  <rect x="50" y="585" width="185" height="85" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="142" y="607" font-size="13" font-weight="600" fill="#374151" text-anchor="middle">Real login</text>
+  <text x="142" y="626" font-size="11" fill="#6b7280" text-anchor="middle">demo: token-anna, token-ben</text>
+  <text x="142" y="652" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: Microsoft Entra ID</text>
+
+  <rect x="247" y="585" width="185" height="85" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="339" y="607" font-size="13" font-weight="600" fill="#374151" text-anchor="middle">Team budgets</text>
+  <text x="339" y="626" font-size="11" fill="#6b7280" text-anchor="middle">demo: per-run limit only</text>
+  <text x="339" y="652" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: API check + 80% alert</text>
+
+  <rect x="444" y="585" width="185" height="85" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="536" y="607" font-size="13" font-weight="600" fill="#374151" text-anchor="middle">Many workers</text>
+  <text x="536" y="626" font-size="11" fill="#6b7280" text-anchor="middle">demo: one thread</text>
+  <text x="536" y="652" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: pods + SKIP LOCKED</text>
+
+  <rect x="641" y="585" width="185" height="85" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="733" y="607" font-size="13" font-weight="600" fill="#374151" text-anchor="middle">Dashboards</text>
+  <text x="733" y="626" font-size="11" fill="#6b7280" text-anchor="middle">demo: read audit.jsonl</text>
+  <text x="733" y="652" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: Grafana</text>
+
+  <rect x="838" y="585" width="200" height="85" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="938" y="607" font-size="13" font-weight="600" fill="#374151" text-anchor="middle">Approval expiry sweeper</text>
+  <text x="938" y="626" font-size="11" fill="#6b7280" text-anchor="middle">demo: API refuses expired</text>
+  <text x="938" y="652" font-size="10.5" font-style="italic" fill="#7c3aed" text-anchor="middle">prod: job closes old runs</text>
+
+  <!-- ============ ARROWS ============ -->
+  <!-- team app -> API -->
+  <line x1="255" y1="205" x2="298" y2="205" stroke="#444" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="152" y="290" font-size="10" fill="#4b5563" text-anchor="middle">HTTP: Bearer token-anna</text>
+
+  <!-- API -> run store ; engine <-> run store -->
+  <line x1="415" y1="247" x2="415" y2="278" stroke="#444" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="590" y1="247" x2="500" y2="283" stroke="#444" stroke-width="1.6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="560" y="275" font-size="10" fill="#4b5563" text-anchor="middle">steps</text>
+
+  <!-- engine -> router, tool runner, audit -->
+  <line x1="775" y1="206" x2="788" y2="206" stroke="#444" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="660" y1="247" x2="660" y2="278" stroke="#444" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="720" y1="247" x2="810" y2="278" stroke="#444" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- tool runner -> token broker (placeholder) -->
+  <line x1="660" y1="362" x2="660" y2="393" stroke="#9ca3af" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrowgrey)"/>
+
+  <!-- router -> secret store (API key) -->
+  <path d="M1020,235 H1040 V436 H1022" fill="none" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="1046" y="340" font-size="10" fill="#4b5563" transform="rotate(90 1046 340)" text-anchor="middle">API key</text>
+
+  <!-- router -> Anthropic -->
+  <line x1="1020" y1="195" x2="1098" y2="195" stroke="#444" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- tool runner -> GitHub (via gh CLI, my login) -->
+  <path d="M545,330 H537 V517 H1072 V350 H1098" fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="800" y="511" font-size="10" fill="#4b5563" text-anchor="middle">gh CLI · uses MY login (token broker not built yet)</text>
+
+  <!-- ============ TRUST BOUNDARY BADGES ============ -->
+  <circle cx="277" cy="205" r="10" fill="#dc2626"/><text x="277" y="209" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+  <circle cx="660" cy="263" r="10" fill="#dc2626"/><text x="660" y="267" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+  <circle cx="1060" cy="195" r="10" fill="#dc2626"/><text x="1060" y="199" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+  <circle cx="1072" cy="430" r="10" fill="#dc2626"/><text x="1072" y="434" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+
+  <!-- ============ LEGEND ============ -->
+  <line x1="30" y1="740" x2="65" y2="740" stroke="#444" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="72" y="744" font-size="11" fill="#374151">call</text>
+  <line x1="110" y1="740" x2="145" y2="740" stroke="#444" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="152" y="744" font-size="11" fill="#374151">reads a key / placeholder</text>
+  <circle cx="320" cy="740" r="7" fill="#dc2626"/>
+  <text x="332" y="744" font-size="11" fill="#374151">Trust boundaries: (1) login check (fake) · (2) tool allow-list + approval (real) · (3) data leaves the laptop · (4) act as the user (not yet: my login)</text>
+  <text x="30" y="772" font-size="11" fill="#6b7280">Also: python -m gateway.selftest runs this same code with a fake model and fake GitHub: approval, timeouts, crash recovery and the cost limit, with no API key.</text>
+</svg>

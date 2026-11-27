@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user TEXT, agent TEXT, agent_version INTEGER, repo TEXT, goal TEXT,
     model TEXT, status TEXT, message TEXT,
-    tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0,
+    tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0, cost_eur REAL DEFAULT 0,
     created_at REAL, updated_at REAL
 );
 CREATE TABLE IF NOT EXISTS steps (
@@ -44,6 +44,9 @@ def _db() -> sqlite3.Connection:
 def init() -> None:
     with _db() as con:
         con.executescript(SCHEMA)
+        cols = [r["name"] for r in con.execute("PRAGMA table_info(runs)")]
+        if "cost_eur" not in cols:  # database made before cost tracking existed
+            con.execute("ALTER TABLE runs ADD COLUMN cost_eur REAL DEFAULT 0")
         if not con.execute("SELECT 1 FROM sqlite_sequence WHERE name='runs'").fetchone():
             con.execute(SEED)
 
@@ -79,10 +82,10 @@ def update_run(run_id: int, **fields) -> None:
         con.execute(f"UPDATE runs SET {cols} WHERE id = ?", (*fields.values(), run_id))
 
 
-def add_tokens(run_id: int, tokens_in: int, tokens_out: int) -> None:
+def add_usage(run_id: int, tokens_in: int, tokens_out: int, cost_eur: float) -> None:
     with _db() as con:
-        con.execute("UPDATE runs SET tokens_in = tokens_in + ?, tokens_out = tokens_out + ? WHERE id = ?",
-                    (tokens_in, tokens_out, run_id))
+        con.execute("UPDATE runs SET tokens_in = tokens_in + ?, tokens_out = tokens_out + ?, "
+                    "cost_eur = cost_eur + ? WHERE id = ?", (tokens_in, tokens_out, cost_eur, run_id))
 
 
 # --- steps: the agent's memory, rebuilt on every resume ----------------------

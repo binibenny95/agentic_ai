@@ -15,7 +15,8 @@
 | 5 | 🤖 **Rule-based model choice from the registry** | A smart or AI-based router | Easy to explain and audit | Possibly not the cheapest or best model every time |
 | 6 | 🙈 **Logs hold metadata only** | Log everything | Logs don't become a copy of sensitive data | Harder debugging, so full content goes to a protected store for a short time |
 | 7 | ✋ **Every write needs approval** | Only high-risk writes | Safe and simple | More clicks for employees |
-| 8 | 🔄 **On a write timeout: check first, then retry with the same key** | Always retry / never retry | No duplicates, and no lost work | Needs tools where we can search for the key |
+| 8 | 🔄 **On a write timeout: check by key first; retry only if the tool supports idempotency keys, otherwise ask a person** | Always retry / never retry | No duplicates, and no lost work | Needs tools where we can search for the key; some timeouts need a person |
+| 9 | 💸 **Hard cost limit per run, checked before each model call; budget per team** | Only show cost, no limits | A loop can't keep spending overnight, and cost is visible per team from day one | A useful run can be stopped (its steps are kept, so it can resume); can go over by one call |
 
 ---
 
@@ -41,3 +42,4 @@
 | 3 | **Which data may go to which provider and region?** | Decides which models are allowed per agent | Security and legal |
 | 4 | **How long** may a run wait for approval? (I assumed 24 h) | Affects expiry, and how stale a proposal can get | Product teams, security |
 | 5 | Where can **full content** be kept for debugging, and for how long? | Balances debugging against privacy | Security, data protection |
+| 6 | **Who sets team budgets**, and who keeps model prices up to date in the registry? | Decides who is blocked when money runs out, and whether costs are correct | Finance, platform team, registry owners |
