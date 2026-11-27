@@ -23,7 +23,10 @@ NAVY = RGBColor(0x1B, 0x2A, 0x41)
 NAVY_2 = RGBColor(0x2C, 0x3E, 0x5C)
 INK = RGBColor(0x1F, 0x29, 0x37)
 MUTED = RGBColor(0x64, 0x74, 0x8B)
-LIGHT = RGBColor(0xF1, 0xF5, 0xF9)
+LIGHT = RGBColor(0xFF, 0xFF, 0xFF)      # cards are white with a soft shadow, on the BG colour
+BG = RGBColor(0xF3, 0xF6, 0xFA)         # content-slide background: cool light grey
+AMBER_DARK = RGBColor(0xB4, 0x53, 0x09)  # amber that is readable on a light background
+SHADOW = "1B2A41"
 LINE = RGBColor(0xCB, 0xD5, 0xE1)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 AMBER = RGBColor(0xF2, 0xB7, 0x05)
@@ -101,7 +104,22 @@ def text(slide, x, y, w, h, paras, anchor=MSO_ANCHOR.TOP, margin=0.0, name=None)
     return box
 
 
-def box(slide, x, y, w, h, fill, line=None, rounded=True, shape=None, line_w=1.0, name=None):
+def _soft_shadow(shape):
+    """A subtle drop shadow, so cards lift off the background."""
+    spPr = shape._element.spPr
+    eff = spPr.find(qn("a:effectLst"))
+    if eff is None:
+        eff = spPr.makeelement(qn("a:effectLst"), {})
+        spPr.append(eff)
+    sh = eff.makeelement(qn("a:outerShdw"), {"blurRad": "88900", "dist": "19050", "dir": "5400000",
+                                             "algn": "t", "rotWithShape": "0"})
+    clr = sh.makeelement(qn("a:srgbClr"), {"val": SHADOW})
+    clr.append(clr.makeelement(qn("a:alpha"), {"val": "16000"}))
+    sh.append(clr)
+    eff.append(sh)
+
+
+def box(slide, x, y, w, h, fill, line=None, rounded=True, shape=None, line_w=1.0, name=None, shadow=True):
     kind = shape or (MSO_SHAPE.ROUNDED_RECTANGLE if rounded else MSO_SHAPE.RECTANGLE)
     s = slide.shapes.add_shape(kind, Inches(x), Inches(y), Inches(w), Inches(h))
     if name:
@@ -109,6 +127,8 @@ def box(slide, x, y, w, h, fill, line=None, rounded=True, shape=None, line_w=1.0
     if kind == MSO_SHAPE.ROUNDED_RECTANGLE:
         s.adjustments[0] = min(0.12, 0.12 * 1.2 / max(min(w, h), 0.3))
     s.shadow.inherit = False
+    if shadow and fill is not None:
+        _soft_shadow(s)
     if fill is None:
         s.fill.background()
     else:
@@ -155,14 +175,27 @@ def arrow(slide, x1, y1, x2, y2, color=MUTED, width=1.75):
     return c
 
 
+# Section label shown above each title, so the audience always knows where they are.
+KICKERS = {2: "THE PROBLEM", 3: "FRAMING", 4: "DESIGN · ARCHITECTURE", 5: "DESIGN · WHAT I BUILT",
+           6: "DESIGN · TRUST BOUNDARIES", 7: "DESIGN · RUNTIME", 8: "DEEP DIVE 1", 9: "DEEP DIVE 2",
+           10: "WRAP-UP"}
+
+
+def _dot(slide, cx, cy, d, fill):
+    c = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(cx - d / 2), Inches(cy - d / 2), Inches(d), Inches(d))
+    c.shadow.inherit = False
+    c.fill.solid()
+    c.fill.fore_color.rgb = fill
+    c.line.fill.background()
+
+
 def new_slide(n, title, subtitle=None, dark=False):
     s = prs.slides.add_slide(TITLE_ONLY)
-    if dark:
-        bg = s.background.fill
-        bg.solid()
-        bg.fore_color.rgb = NAVY
+    bg = s.background.fill
+    bg.solid()
+    bg.fore_color.rgb = NAVY if dark else BG
     t = s.shapes.title
-    t.left, t.top, t.width, t.height = Inches(0.6), Inches(0.38), Inches(12.1), Inches(0.75)
+    t.left, t.top, t.width, t.height = Inches(0.6), Inches(0.5), Inches(12.1), Inches(0.7)
     tf = t.text_frame
     tf.word_wrap = True
     tf.vertical_anchor = MSO_ANCHOR.TOP
@@ -172,12 +205,20 @@ def new_slide(n, title, subtitle=None, dark=False):
     p.alignment = PP_ALIGN.LEFT
     r = p.add_run()
     r.text = title
-    _apply_font(r, 32, True, WHITE if dark else NAVY, False, FONT)
+    _apply_font(r, 34, True, WHITE if dark else NAVY, False, FONT)
+    if n in KICKERS:
+        k = text(s, 0.6, 0.24, 8, 0.28, [{"t": f"{n:02d}  ·  {KICKERS[n]}", "size": 11, "bold": True, "color": AMBER_DARK}])
+        k.text_frame.paragraphs[0].runs[0]._r.get_or_add_rPr().set("spc", "60")   # letter spacing
     if subtitle:
-        text(s, 0.6, 1.08, 12.1, 0.45, [{"t": subtitle, "size": 17, "italic": True, "color": MUTED}])
+        text(s, 0.6, 1.12, 12.1, 0.42, [{"t": subtitle, "size": 17, "italic": True, "color": MUTED}])
     if n > 1:
-        text(s, 0.6, 7.03, 6, 0.3, [{"t": "Agent Execution Gateway · v1 design", "size": 10, "color": MUTED}])
-        text(s, 11.7, 7.03, 1.0, 0.3, [{"t": f"{n} / {TOTAL}", "size": 10, "color": MUTED, "align": PP_ALIGN.RIGHT}])
+        # footer: deck name left, progress dots right (the current slide is the big amber one)
+        text(s, 0.6, 7.05, 6, 0.28, [{"t": "Agent Execution Gateway  ·  v1 design", "size": 10, "color": MUTED}])
+        for i in range(1, TOTAL + 1):
+            cur = i == n
+            _dot(s, 10.95 + (i - 1) * 0.19, 7.19, 0.13 if cur else 0.08, AMBER if cur else LINE)
+        text(s, 9.9, 7.05, 0.85, 0.28, [{"t": f"{n} / {TOTAL}", "size": 10, "bold": True, "color": MUTED,
+                                         "align": PP_ALIGN.RIGHT}])
     return s
 
 
@@ -205,6 +246,12 @@ for i, (num, lbl) in enumerate([("1", "Deep dive: Human approval"), ("2", "Deep 
     box(s, 0.6, y, 6.6, 0.55, NAVY_2)
     badge(s, 0.72, y + 0.09, 0.37, num, size=13)
     text(s, 1.25, y, 5.9, 0.55, [{"t": lbl, "size": 15, "color": WHITE}], anchor=MSO_ANCHOR.MIDDLE)
+# a large, soft circle behind the diagram gives the dark title slide some depth
+glow = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(8.05), Inches(0.55), Inches(6.4), Inches(6.4))
+glow.shadow.inherit = False
+glow.fill.solid()
+glow.fill.fore_color.rgb = RGBColor(0x23, 0x35, 0x52)
+glow.line.fill.background()
 # tech motif: agents -> gateway components (with their tech) -> models + enterprise tools
 GX, GW = 9.0, 3.9                       # diagram column: x 9.0 .. 12.9
 for i, name in enumerate(["triage-agent", "support-agent", "docs-agent"]):
@@ -345,6 +392,7 @@ notes(s, "Key line: Please correct me if an assumption is wrong; it changes the 
 # 4. Architecture
 # =====================================================================
 s = new_slide(4, "Architecture", "The gateway runs the loop and makes every call. Teams never hold user tokens.")
+box(s, 0.35, 1.58, 8.85, 5.3, WHITE)              # a white card behind the diagram
 pic = s.shapes.add_picture(str(ARCH_PNG), Inches(0.45), Inches(1.65), width=Inches(8.65))
 pic.crop_top = 0.07
 pic.height = Inches(8.65 * 1660 / 2580 * 0.93)
@@ -370,11 +418,12 @@ s = new_slide(5, "What I built: a small working gateway", "Same design, running 
 DEMO_PNG = HERE.parent / "04-architecture-demo.png"          # 1400 x 810 diagram, rendered at 2x
 # Full width: crop the image's own title (top) and its "not built" row + legend (bottom); the cards below cover those.
 CROP_TOP, CROP_BOTTOM, PW = 0.095, 0.352, 12.2
+box(s, 0.45, 1.55, 12.4, 4.03, WHITE)             # a white card behind the diagram
 pic = s.shapes.add_picture(str(DEMO_PNG), Inches(0.55), Inches(1.62), width=Inches(PW))
 pic.crop_top = CROP_TOP
 pic.crop_bottom = CROP_BOTTOM
 pic.height = Inches(PW * 810 / 1400 * (1 - CROP_TOP - CROP_BOTTOM))
-text(s, 0.6, 5.55, 12.1, 0.32, [{"t": [("Blue", {"bold": True, "color": RGBColor(0x1D, 0x4E, 0xD8)}), (" = what the demo uses  ·  ", {}),
+text(s, 0.6, 5.62, 12.1, 0.3, [{"t": [("Blue", {"bold": True, "color": RGBColor(0x1D, 0x4E, 0xD8)}), (" = what the demo uses  ·  ", {}),
                                        ("purple", {"bold": True, "color": RGBColor(0x7C, 0x3A, 0xED)}), (" = production  ·  ", {}),
                                        ("grey dashed", {"bold": True}), (" = not built yet  ·  ", {}),
                                        ("red numbers", {"bold": True, "color": RED}), (" = where we check (next slide)", {})],
