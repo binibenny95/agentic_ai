@@ -1,7 +1,7 @@
 # 11. Presenting it: what to say on each slide
 
 > **The idea:** present the gateway as a design, and prove it with **an agent I actually built**: the CI triage agent, running through a small working gateway.
-> This guide follows the deck slide by slide: [Agent-Execution-Gateway-reviewed.pptx](Agent-Execution-Gateway-reviewed.pptx) (10 slides).
+> This guide follows the deck slide by slide: [Agent-Execution-Gateway-reviewed.pptx](Agent-Execution-Gateway-reviewed.pptx) (11 slides).
 > The overview and timings are in [10-slide-outline.md](10-slide-outline.md).
 
 ---
@@ -52,10 +52,11 @@ Keep these straight; they're the same on every slide and in the demo.
 
 ## 3️⃣ Assumptions, requirements and risks
 
-**Key line:** *"Please correct me if an assumption is wrong. It changes the design."*
+**Key line:** *"Five assumptions keep v1 small. The design is built around three risks."*
 
 **Say:**
-> "Five assumptions keep v1 small: login exists, tools check permissions themselves, a small pilot, every write needs approval, and teams own the brain while the gateway owns the hands.
+> "Please correct me if any of these is wrong, because it changes the design.
+> Five assumptions keep v1 small: login exists, tools check permissions themselves, a small pilot, every write needs approval, and teams own the brain while the gateway owns the hands.
 > The three risks I designed around are permission leaks, duplicate writes and secrets in logs, each with its defence.
 > And along the bottom, what the gateway must do: act as the employee, use approved models only, pause and resume later, never write twice, and record who, what and the cost."
 
@@ -178,6 +179,17 @@ Keep these straight; they're the same on every slide and in the demo.
 
 **Closing:**
 > "The pilot will show where I'm wrong. The first things I'd watch are duplicate writes, which must stay at zero, approval rejections, and cost per team. I'd rather start narrow and safe, and earn the right to widen."
+
+---
+
+## 1️⃣1️⃣ Behind the scenes
+
+**Key line:** *"Build the agent, feel the problems, design the fix, prove it in code."*
+
+**Say (about 1 minute):**
+> "One last slide on how I prepared. I didn't start from the diagram. I built a real agent first, a CI triage agent that reads a failed build and creates a GitHub issue, and ran it on my laptop. Writing down what went wrong gave me 16 concrete problems, and those became the requirements. Then I designed the gateway one topic at a time, and built a small version to check the design holds up: approval with resume, write keys and cost limits really work, and the self-test runs the hard cases. It's all in this repo, including the script that builds this deck."
+
+**Before the interview:** the repo is **private**. Share it with the interviewers or make it public, and push the latest changes, before showing the link.
 
 ---
 

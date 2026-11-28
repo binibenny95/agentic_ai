@@ -1,4 +1,4 @@
-"""Build the Agent Execution Gateway interview deck (simplified, 10 slides).
+"""Build the Agent Execution Gateway interview deck (simplified, 11 slides).
 
 The full 14-slide version is build_deck_full.py.
 
@@ -40,7 +40,7 @@ GREEN_SOFT = RGBColor(0xDC, 0xFC, 0xE7)
 
 FONT = "Calibri"
 MONO = "Courier New"
-TOTAL = 10
+TOTAL = 11
 
 prs = Presentation()
 prs.slide_width = Inches(13.333)
@@ -178,7 +178,7 @@ def arrow(slide, x1, y1, x2, y2, color=MUTED, width=1.75):
 # Section label shown above each title, so the audience always knows where they are.
 KICKERS = {2: "THE PROBLEM", 3: "FRAMING", 4: "DESIGN · ARCHITECTURE", 5: "DESIGN · WHAT I BUILT",
            6: "DESIGN · TRUST BOUNDARIES", 7: "DESIGN · RUNTIME", 8: "DEEP DIVE 1", 9: "DEEP DIVE 2",
-           10: "WRAP-UP"}
+           10: "WRAP-UP", 11: "BEHIND THE SCENES"}
 
 
 def _dot(slide, cx, cy, d, fill):
@@ -207,7 +207,7 @@ def new_slide(n, title, subtitle=None, dark=False):
     r.text = title
     _apply_font(r, 34, True, WHITE if dark else NAVY, False, FONT)
     if n in KICKERS:
-        k = text(s, 0.6, 0.24, 8, 0.28, [{"t": f"{n:02d}  ·  {KICKERS[n]}", "size": 11, "bold": True, "color": AMBER_DARK}])
+        k = text(s, 0.6, 0.24, 8, 0.28, [{"t": f"{n:02d}  ·  {KICKERS[n]}", "size": 11, "bold": True, "color": AMBER if dark else AMBER_DARK}])
         k.text_frame.paragraphs[0].runs[0]._r.get_or_add_rPr().set("spc", "60")   # letter spacing
     if subtitle:
         text(s, 0.6, 1.12, 12.1, 0.42, [{"t": subtitle, "size": 17, "italic": True, "color": MUTED}])
@@ -346,7 +346,7 @@ notes(s, "Key line: Every team rebuilds the same risky parts. Solve them once.\n
 # =====================================================================
 # 3. Assumptions + risks + requirements
 # =====================================================================
-s = new_slide(3, "Assumptions, requirements and risks", "Please correct me if an assumption is wrong. It changes the design.")
+s = new_slide(3, "Assumptions, requirements and risks", "Five assumptions keep v1 small. The design is built around three risks.")
 section_head(s, 0.6, 1.62, 6.8, "Assumptions")
 assum = [("Login already exists", "Company SSO gives us the employee's token."),
          ("Tools check permissions", "They accept the employee's token."),
@@ -378,7 +378,8 @@ for i, r in enumerate(reqs):
     x = 2.15 + i * 2.1
     label_box(s, x, 6.07, 1.98, 0.58, NAVY_2, [{"t": r, "size": 12, "bold": True, "color": WHITE, "align": PP_ALIGN.CENTER}],
               margin=0.04)
-notes(s, "Key line: Please correct me if an assumption is wrong; it changes the design.\n\n"
+notes(s, "Key line: Five assumptions keep v1 small. The design is built around three risks.\n\n"
+         "Say when you show the slide: \"Please correct me if any of these is wrong, because it changes the design.\"\n\n"
          "Must do (the most important requirements): call tools as the employee; use only approved, active models; pause before "
          "writes and resume hours later on the same versions; never repeat a write, even after a timeout; record who, what, "
          "which model and rules, approval and cost, without copying content into logs.\n"
@@ -769,6 +770,55 @@ notes(s, "Key line: Start narrow, prove it is safe, then widen.\n\n"
          "writes = 0, approval vs rejection rate, cost per run and per team, time to first run.\n\n"
          "Closing: The pilot will show where I'm wrong. The first things I'd watch are duplicate writes, which must stay at zero, "
          "approval rejections, and cost per team. I'd rather start narrow and safe, and earn the right to widen.")
+
+# =====================================================================
+# 11. Behind the scenes: this repo
+# =====================================================================
+s = new_slide(11, "Behind the scenes", dark=True)
+text(s, 0.6, 1.12, 12.1, 0.42, [{"t": "How I prepared this: build the agent, feel the problems, design the fix, prove it in code.",
+                                 "size": 17, "italic": True, "color": LINE}])
+# left: the repo as a file tree
+text(s, 0.6, 1.72, 6.4, 0.3, [{"t": "THE REPO", "size": 11, "bold": True, "color": AMBER}])
+box(s, 0.6, 2.05, 6.4, 3.35, NAVY_2, line=LINE, line_w=0.75)
+tree = [("agentic_ai/", "", WHITE),
+        ("├── triage/", "the CI triage agent, laptop version", AMBER),
+        ("├── gateway/", "a mini gateway: FastAPI · SQLite", AMBER),
+        ("│   └── selftest.py", "6 failure cases, no API key", LINE),
+        ("├── lego/", "design docs 01–14 + diagrams", AMBER),
+        ("│   └── *.pptx", "this deck, built from code", LINE),
+        ("└── docs/", "my notes on how agents work", AMBER)]
+text(s, 0.85, 2.15, 6.0, 3.15, [{"t": [(path.ljust(22), {"color": c}), (desc, {"color": LINE, "font": FONT, "size": 14})],
+                                 "size": 15, "font": MONO, "after": 6} for path, desc, c in tree],
+     anchor=MSO_ANCHOR.MIDDLE)
+# right: how I worked, in four steps
+text(s, 7.4, 1.72, 5.3, 0.3, [{"t": "HOW I WORKED", "size": 11, "bold": True, "color": AMBER}])
+steps = [("Built the agent first", "ran it on my laptop and wrote down 16 problems"),
+         ("Designed the gateway", "one doc per topic: requirements to delivery"),
+         ("Built a small version", "approval, write keys and cost limits really work"),
+         ("Tested the hard cases", "timeouts, crashes, double-clicks, cost limits")]
+for i, (h, d) in enumerate(steps):
+    y = 2.05 + i * 0.86
+    box(s, 7.4, y, 5.3, 0.74, NAVY_2)
+    badge(s, 7.55, y + 0.15, 0.44, str(i + 1))
+    text(s, 8.15, y, 4.45, 0.74, [{"t": h, "size": 14, "bold": True, "color": WHITE},
+                                  {"t": d, "size": 12, "color": LINE}], anchor=MSO_ANCHOR.MIDDLE)
+# bottom: where to find it
+box(s, 0.6, 5.75, 12.1, 1.05, AMBER)
+text(s, 0.85, 5.75, 6.5, 1.05, [{"t": "github.com/binibenny95/agentic_ai", "size": 20, "bold": True, "font": MONO, "color": NAVY}],
+     anchor=MSO_ANCHOR.MIDDLE)
+text(s, 7.4, 5.75, 5.1, 1.05, [{"t": "Try it in seconds:", "size": 13, "bold": True, "color": NAVY},
+                               {"t": "python -m gateway.selftest", "size": 14, "font": MONO, "bold": True, "color": NAVY}],
+     anchor=MSO_ANCHOR.MIDDLE)
+notes(s, "Key line: Build the agent, feel the problems, design the fix, prove it in code.\n\n"
+         "Say: \"One last slide on how I prepared. I didn't start from the diagram. I built a real agent first, a CI triage "
+         "agent that reads a failed build and creates a GitHub issue, and ran it on my laptop. Writing down what went wrong "
+         "gave me 16 concrete problems, and those became the requirements. Then I designed the gateway one topic at a time, "
+         "and built a small version to check the design holds up: approval with resume, write keys, and cost limits really "
+         "work, and the self-test runs the hard cases: timeouts, crashes, double-clicks and the cost limit. It's all in this "
+         "repo, including the script that builds this deck.\"\n\n"
+         "If asked what's real vs designed: see slide 5 (real: approval + resume, write keys, cost limit per run; stand-ins: "
+         "SQLite, YAML, fake logins; not built: token broker, team budgets).\n"
+         "Before showing the link: the repo is private, so share it or make it public, and push the latest changes.")
 
 prs.save(OUT)
 print(f"saved {OUT}")

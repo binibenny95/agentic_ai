@@ -1,6 +1,6 @@
 # 10. Slide outline
 
-> **10 slides, about 15–16 minutes.** That leaves a few minutes for questions before the 20-minute limit.
+> **11 slides, about 16–17 minutes.** That leaves a few minutes for questions before the 20-minute limit.
 > Each slide has **one key line**. If you remember only that line, the slide still works.
 
 **The deck I present:** [Agent-Execution-Gateway-reviewed.pptx](Agent-Execution-Gateway-reviewed.pptx), built by [archive/build_deck.py](archive/build_deck.py).
@@ -15,7 +15,7 @@
 flowchart LR
     A["Framing<br/>slides 1–3<br/>3.5 min"] --> B["Design<br/>slides 4–7<br/>6.5 min"]
     B --> C["Deep dives<br/>slides 8–9<br/>4 min"]
-    C --> D["Wrap-up<br/>slide 10<br/>1.5 min"]
+    C --> D["Wrap-up<br/>slides 10–11<br/>2.5 min"]
 ```
 
 ---
@@ -26,7 +26,7 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | 1 | **Enterprise Agent Execution Gateway** | Title, the two deep dives, a small stack diagram (agents → gateway components → models + tools) | *"A small, safe v1, with deep dives on human approval and cost controls."* | 0.5 |
 | 2 | **The problem** | Today: three agents, three different stacks (red = risky). With the gateway: they bring only prompt + tools | *"Every team rebuilds the same risky parts. Solve them once."* | 1.5 |
-| 3 | **Assumptions, requirements and risks** | 5 assumptions, top 3 risks with defences, the "Must do" strip | *"Please correct me if an assumption is wrong. It changes the design."* | 1.5 |
+| 3 | **Assumptions, requirements and risks** | 5 assumptions, top 3 risks with defences, the "Must do" strip | *"Five assumptions keep v1 small. The design is built around three risks."* | 1.5 |
 | 4 | **Architecture** | Network diagram with the red trust-boundary numbers | *"The gateway runs the loop and makes every call. Teams never hold user tokens."* | 1.5 |
 | 5 | **What I built: a small working gateway** | The demo diagram; real · stand-ins · not built yet · try it | *"Same design, running on my laptop."* | 1.5 |
 | 6 | **Who owns what, and where we check** | The request path coloured by owner; the 4 checks; the ownership strip | *"Model output is never trusted. It's checked before every tool call."* | 1.5 |
@@ -34,8 +34,9 @@ flowchart LR
 | 8 | **Deep dive 1: Human approval** | The demo's approval prompt; y / n / l; the 4 API checks (403 / 409); the approvals row; self-test proof | *"The employee approves the exact action, once, for a limited time."* | 2 |
 | 9 | **Deep dive 2: Cost controls** | 3 levels (per call, per run, per team); the per-run check | *"The team declares a limit. The gateway enforces it."* | 2 |
 | 10 | **Trade-offs, open questions and the plan** | 3 alternatives, 3 open questions, 4 phases with "done when"; closing line | *"Start narrow, prove it is safe, then widen."* | 1.5 |
+| 11 | **Behind the scenes** | The repo as a file tree, how I worked in 4 steps, the repo link | *"Build the agent, feel the problems, design the fix, prove it in code."* | 1 |
 
-**Total: about 15.5 minutes.**
+**Total: about 16.5 minutes.**
 
 ---
 
