@@ -32,12 +32,14 @@ You can even stop and restart the gateway. Then continue with:
 ```powershell
 python -m gateway watch 881
 python -m gateway show 881           # what the database holds: status, approvals, writes
+python -m gateway usage              # my runs, tokens and cost this month, and my budget
 ```
 
 Try the failure cases:
 
 ```powershell
 python -m gateway triage --repo owner/name --as ben       # 403: ben may not use this agent
+# lower anna's budget in gateway/budgets.yaml (no restart needed): warning at 80%, 429 at 100%
 $env:GATEWAY_SIMULATE_TIMEOUT="after";  python -m gateway serve   # created, answer lost -> found by key
 $env:GATEWAY_SIMULATE_TIMEOUT="before"; python -m gateway serve   # not created -> NEEDS_ATTENTION
 ```
@@ -68,5 +70,5 @@ The audit log is in `gateway/data/audit.jsonl`: metadata only (tools, tokens, ti
 | Agents and models in YAML files | Registry tables, filled by each team's CI; the company's model registry |
 | JSONL audit file | OpenTelemetry to the monitoring tool |
 | No expiry job | A sweeper closes runs whose approval expired |
-| Cost limit per run only | Also a monthly budget per team, checked by the API before a run starts, with an alert at 80% |
+| Cost limit per run + monthly budget per user ([budgets.yaml](budgets.yaml)): warning at 80%, new runs refused (429) at 100% | A monthly budget per **team**, from the registry, with an alert to the team owner at 80% |
 | Example prices in `models.yaml` | Prices from the company's model registry, kept up to date with the provider's price list |

@@ -9,6 +9,7 @@ Proves, with no API key and no GitHub writes:
   D  rejected -> nothing written
   E  worker crashed mid-write -> resume looks up the key instead of writing again
   F  cost limit reached -> run stops before the next model call
+  G  monthly budget per user: warning at 80%, new runs refused (429) at 100%
   +  the audit log holds no content
 """
 import dataclasses
@@ -172,6 +173,22 @@ assert run["status"] == "FAILED" and "Cost limit" in run["message"], run
 assert len(model_calls) == 1 and not store.all_rows(r)["approvals"], (model_calls, store.all_rows(r))
 registry.AGENTS[key_v3] = normal
 print("  ", run["message"])
+
+# ---- G: monthly budget per user, checked when a run starts ----
+print("G monthly budget")
+spent = store.month_cost_eur("anna")
+assert spent > 0, spent
+real_budget = registry.monthly_budget
+registry.monthly_budget = lambda user: (spent / 0.9, 0.8)          # 90% used -> starts, with a warning
+res = api.start_run(api.StartRun(agent="ci-triage-agent", repo="x/y", goal="Triage 123"), user="anna")
+assert res["warning"] and "90%" in res["warning"], res
+print("   90% used: started, warning:", res["warning"])
+store.update_run(res["run_id"], status="COMPLETED")                # leave the queue empty
+registry.monthly_budget = lambda user: (spent, 0.8)                # 100% used -> refused
+detail = expect_http(429, start)
+assert store.get_run(res["run_id"] + 1) is None                    # no run was created
+registry.monthly_budget = real_budget
+print("   100% used: 429,", detail)
 
 # ---- audit: metadata only ----
 text = audit.AUDIT_PATH.read_text()

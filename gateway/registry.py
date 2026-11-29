@@ -58,6 +58,13 @@ def cost_eur(model: dict, tokens_in: int, tokens_out: int) -> float:
     return (tokens_in * model["price_in_eur_per_mtok"] + tokens_out * model["price_out_eur_per_mtok"]) / 1_000_000
 
 
+def monthly_budget(user: str) -> tuple[float | None, float]:
+    """(budget in EUR or None if the user has none, warn_at fraction). Read on every call."""
+    d = yaml.safe_load((HERE / "budgets.yaml").read_text(encoding="utf-8")) or {}
+    budget = (d.get("monthly_eur") or {}).get(user)
+    return (None if budget is None else float(budget)), float(d.get("warn_at", 0.8))
+
+
 def approved_models(needs: tuple[str, ...]) -> list[dict]:
     models = yaml.safe_load((HERE / "models.yaml").read_text(encoding="utf-8"))["models"]
     return [m for m in models

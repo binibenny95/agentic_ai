@@ -1,0 +1,9 @@
+# Monthly budget per employee, in EUR. Checked by the API when a run STARTS:
+#   - at 80% or more: the run starts, with a warning
+#   - at 100% or more: new runs are refused (429) until next month
+# A run that already started (or is waiting for approval) is allowed to finish.
+# Users not listed here have no monthly budget. Read on every start, so a change needs no restart.
+# Production: a budget per TEAM, from the registry, with an alert to the team owner at 80%.
+warn_at: 0.8
+monthly_eur:
+  anna: 0.50

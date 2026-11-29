@@ -4,6 +4,7 @@
   python -m gateway triage --repo owner/name [--build N]  # "Anna's team app": start + watch
   python -m gateway watch 881                             # continue watching a run (e.g. after lunch)
   python -m gateway show 881                              # what the database holds for a run
+  python -m gateway usage                                 # my runs, tokens and cost this month + budget
 
 The app commands only talk HTTP to the gateway. They never call a model or a tool,
 and they never hold a GitHub token. Use --as ben to try another employee.
@@ -80,6 +81,24 @@ def show(run_id: int, user: str) -> None:
     print("approvals + writes:", json.dumps(store.all_rows(run_id), indent=1))
 
 
+def usage(user: str) -> None:
+    u = call("GET", "/usage", user)
+    print(f"Usage for {u['user']} in {u['month']}")
+    print(f"  runs:        {u['runs']}")
+    print(f"  tokens in:   {u['tokens_in']:,}")
+    print(f"  tokens out:  {u['tokens_out']:,}")
+    print(f"  cost:        €{u['cost_eur']:.4f}")
+    if u["budget_eur"] is None:
+        print("  budget:      none")
+        return
+    used = u["used_fraction"]
+    state = ("BLOCKED: new runs are refused" if used >= 1
+             else "WARNING: close to the limit" if used >= u["warn_at"] else "OK")
+    bar = "#" * min(20, round(used * 20))
+    print(f"  budget:      €{u['budget_eur']:.4f}  [{bar:<20}] {used:.0%}  {state}")
+    print(f"  left:        €{max(0.0, u['budget_eur'] - u['cost_eur']):.4f}")
+
+
 def _short(args: dict) -> str:
     return ", ".join(f"{k}={str(v)[:50]!r}" for k, v in args.items())
 
@@ -94,6 +113,7 @@ def main() -> None:
     t.add_argument("--build", type=int, help="CI run id; default: most recent failure")
     for name in ("watch", "show"):
         sub.add_parser(name).add_argument("run_id", type=int)
+    sub.add_parser("usage", help="your runs, tokens and cost this month, and your budget")
     for sp in sub.choices.values():
         sp.add_argument("--as", dest="user", default="anna")
     a = p.parse_args()
@@ -107,12 +127,17 @@ def main() -> None:
         goal = (f"Triage failed workflow run {a.build}." if a.build
                 else "Triage the most recent failed workflow run.")
         r = call("POST", "/runs", a.user, {"agent": "ci-triage-agent", "repo": a.repo, "goal": goal})
-        print(f"Started run {r['run_id']} for {a.user}\n")
+        print(f"Started run {r['run_id']} for {a.user}")
+        if r.get("warning"):
+            print(f"  ⚠ Budget warning: {r['warning']}")
+        print()
         watch(r["run_id"], a.user)
     elif a.cmd == "watch":
         watch(a.run_id, a.user)
     elif a.cmd == "show":
         show(a.run_id, a.user)
+    elif a.cmd == "usage":
+        usage(a.user)
 
 
 if __name__ == "__main__":

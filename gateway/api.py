@@ -57,9 +57,33 @@ def start_run(body: StartRun, user: str = Depends(current_user)):
         raise HTTPException(404, f"No agent {body.agent!r}")
     if user not in agent.users:
         raise HTTPException(403, f"{user} may not use {agent.name}")
+
+    # Monthly budget: checked only when a run starts. Runs already going may finish.
+    budget, warn_at = registry.monthly_budget(user)
+    spent = store.month_cost_eur(user)
+    if budget is not None and spent >= budget:
+        audit.event("run_refused", None, user=user, reason="monthly_budget",
+                    spent_eur=round(spent, 6), budget_eur=budget)
+        raise HTTPException(429, f"Monthly budget used up: {user} spent €{spent:.4f} of €{budget:.4f}. "
+                                 "New runs are blocked until next month.")
+    warning = None
+    if budget is not None and spent >= warn_at * budget:
+        warning = f"{user} has used {spent / budget:.0%} of the monthly budget (€{spent:.4f} of €{budget:.4f})."
+
     run_id = store.create_run(user, agent.name, agent.version, body.repo, body.goal)
     audit.event("run_started", run_id, user=user, agent=agent.name, agent_version=agent.version)
-    return {"run_id": run_id, "status": "RUNNING"}
+    if warning:
+        audit.event("budget_warning", run_id, user=user, spent_eur=round(spent, 6), budget_eur=budget)
+    return {"run_id": run_id, "status": "RUNNING", "warning": warning}
+
+
+@app.get("/usage")
+def usage(user: str = Depends(current_user)):
+    """The logged-in employee's own usage this month, and their budget. Never someone else's."""
+    u = store.month_usage(user)
+    budget, warn_at = registry.monthly_budget(user)
+    used = u["cost_eur"] / budget if budget else None
+    return {"user": user, **u, "budget_eur": budget, "warn_at": warn_at, "used_fraction": used}
 
 
 def _own_run(run_id: int, user: str) -> dict:

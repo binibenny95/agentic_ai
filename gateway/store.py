@@ -62,6 +62,21 @@ def create_run(user: str, agent: str, version: int, repo: str, goal: str) -> int
         return cur.lastrowid
 
 
+def month_usage(user: str) -> dict:
+    """This employee's runs, tokens and cost since the 1st of this month (local time)."""
+    t = time.localtime()
+    month_start = time.mktime((t.tm_year, t.tm_mon, 1, 0, 0, 0, 0, 0, -1))
+    with _db() as con:
+        row = con.execute("SELECT COUNT(*) AS runs, COALESCE(SUM(tokens_in), 0) AS tokens_in, "
+                          "COALESCE(SUM(tokens_out), 0) AS tokens_out, COALESCE(SUM(cost_eur), 0) AS cost_eur "
+                          "FROM runs WHERE user = ? AND created_at >= ?", (user, month_start)).fetchone()
+    return {"month": time.strftime("%Y-%m", t), **dict(row)}
+
+
+def month_cost_eur(user: str) -> float:
+    return month_usage(user)["cost_eur"]
+
+
 def get_run(run_id: int) -> dict | None:
     with _db() as con:
         row = con.execute("SELECT * FROM runs WHERE id = ?", (run_id,)).fetchone()
